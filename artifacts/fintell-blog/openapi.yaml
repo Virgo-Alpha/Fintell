@@ -1,0 +1,953 @@
+openapi: 3.0.3
+info:
+  title: Fintell Blog Post Manager API
+  version: 1.0.0
+  description: |
+    REST API contract for the Fintell Blog Post Management Platform.
+    Designed for Django REST Framework (DRF) with cookie-based session authentication
+    and CSRF protection (`X-CSRFToken`).
+
+    **Authentication notes:**
+    - Session cookies are sent via `credentials: "include"`.
+    - Unsafe requests (`POST`, `PATCH`, `DELETE`) require a valid `X-CSRFToken` header
+      matching the `csrftoken` cookie obtained from `GET /api/v1/auth/csrf/`.
+    - DRF session authentication may return either `401 Unauthorized` or `403 Forbidden`
+      for unauthenticated requests to protected endpoints; clients handle both.
+servers:
+  - url: /api/v1
+    description: Relative API v1 base path
+tags:
+  - name: auth
+    description: Session authentication, registration, profile, and password management
+  - name: authors
+    description: Public author profiles
+  - name: posts
+    description: Published articles, author drafts, CRUD, publication transitions, and search
+  - name: tags
+    description: Tag discovery
+
+paths:
+  /auth/csrf/:
+    get:
+      operationId: getCsrfToken
+      tags: [auth]
+      summary: Set CSRF cookie
+      description: Sets the `csrftoken` cookie and optionally returns the token value.
+      responses:
+        "200":
+          description: CSRF cookie set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CsrfResponse"
+
+  /auth/register/:
+    post:
+      operationId: registerUser
+      tags: [auth]
+      summary: Register a new user account
+      description: Creates a new user account and establishes an authenticated session.
+      security:
+        - csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Account created and authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "429":
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+
+  /auth/login/:
+    post:
+      operationId: loginUser
+      tags: [auth]
+      summary: Establish an authenticated session
+      security:
+        - csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Authenticated user session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "400":
+          description: Validation error or invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "429":
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+
+  /auth/logout/:
+    post:
+      operationId: logoutUser
+      tags: [auth]
+      summary: End the current authenticated session
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      responses:
+        "204":
+          description: Session ended
+        "401":
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Forbidden or CSRF check failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+
+  /auth/me/:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get the currently authenticated user
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Current authenticated user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Unauthenticated (DRF SessionAuthentication default)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+    patch:
+      operationId: updateProfile
+      tags: [auth]
+      summary: Update current user display name and bio
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileRequest"
+      responses:
+        "200":
+          description: Updated user profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "401":
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+
+  /auth/password/change/:
+    post:
+      operationId: changePassword
+      tags: [auth]
+      summary: Change the current user password
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+      responses:
+        "200":
+          description: Password changed successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "400":
+          description: Validation error or incorrect current password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "401":
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+
+  /authors/{username}/:
+    get:
+      operationId: getAuthorProfile
+      tags: [authors]
+      summary: Get public author profile
+      description: Returns public profile information for an author. Private email is never exposed.
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Public author profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorProfile"
+        "404":
+          description: Author not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+
+  /posts/:
+    get:
+      operationId: listPublishedPosts
+      tags: [posts]
+      summary: List and search published posts
+      description: |
+        Returns paginated published posts. Drafts are never included.
+        Full-text search (`q`) matches title and full Markdown body, returning safe plain-text
+        snippets and highlight match ranges rather than raw HTML.
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Search query matching title and full article text
+          schema:
+            type: string
+        - name: tag
+          in: query
+          required: false
+          description: Filter by normalized tag name
+          schema:
+            type: string
+        - name: author
+          in: query
+          required: false
+          description: Filter by author username
+          schema:
+            type: string
+        - name: sort
+          in: query
+          required: false
+          description: Ordering mode (defaults to `newest`, or `relevance` when `q` is provided)
+          schema:
+            $ref: "#/components/schemas/PostSort"
+        - name: page
+          in: query
+          required: false
+          description: 1-based page number (12 items per page)
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        "200":
+          description: Paginated list of published posts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPostList"
+        "400":
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+    post:
+      operationId: createPost
+      tags: [posts]
+      summary: Create a new draft post owned by the current user
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePostRequest"
+      responses:
+        "201":
+          description: Created draft post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostDetail"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "401":
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+
+  /posts/mine/:
+    get:
+      operationId: listMyPosts
+      tags: [posts]
+      summary: List current user's own posts including drafts
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/PostStatus"
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: tag
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: sort
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/PostSort"
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        "200":
+          description: Paginated list of own posts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaginatedPostList"
+        "401":
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+
+  /posts/{slug}/:
+    get:
+      operationId: getPostBySlug
+      tags: [posts]
+      summary: Get a published post or the current owner's draft
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Full post detail including Markdown content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostDetail"
+        "403":
+          description: Draft belongs to another user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "404":
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+    patch:
+      operationId: updatePost
+      tags: [posts]
+      summary: Update an owned post (slug remains stable)
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePostRequest"
+      responses:
+        "200":
+          description: Updated post detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostDetail"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "401":
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Not the owner of this post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "404":
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+    delete:
+      operationId: deletePost
+      tags: [posts]
+      summary: Permanently delete an owned post
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Post deleted
+        "401":
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Not the owner of this post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "404":
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+
+  /posts/{slug}/publish/:
+    post:
+      operationId: publishPost
+      tags: [posts]
+      summary: Publish an owned draft post
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Published post detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostDetail"
+        "400":
+          description: Post cannot be published (e.g. blank content)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "401":
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Not the owner of this post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "404":
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+
+  /posts/{slug}/unpublish/:
+    post:
+      operationId: unpublishPost
+      tags: [posts]
+      summary: Return an owned published post to draft
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Unpublished post detail (status draft)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostDetail"
+        "401":
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "403":
+          description: Not the owner of this post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+        "404":
+          description: Post not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+
+  /tags/:
+    get:
+      operationId: listTags
+      tags: [tags]
+      summary: List available tags across published posts
+      responses:
+        "200":
+          description: Available tags with published post counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TagListResponse"
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    csrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRFToken
+
+  schemas:
+    PostStatus:
+      type: string
+      enum: [draft, published]
+
+    PostSort:
+      type: string
+      enum: [relevance, newest, oldest]
+
+    CsrfResponse:
+      type: object
+      properties:
+        csrfToken:
+          type: string
+          example: "mock-csrf-token"
+
+    MessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          example: "Password updated successfully."
+
+    AuthUser:
+      type: object
+      required: [id, username, email, display_name, bio, created_at]
+      properties:
+        id:
+          type: string
+        username:
+          type: string
+          minLength: 3
+          maxLength: 150
+        email:
+          type: string
+          format: email
+        display_name:
+          type: string
+          maxLength: 120
+        bio:
+          type: string
+          maxLength: 500
+        created_at:
+          type: string
+          format: date-time
+
+    AuthorSummary:
+      type: object
+      required: [username, display_name]
+      properties:
+        username:
+          type: string
+        display_name:
+          type: string
+
+    AuthorProfile:
+      type: object
+      required: [username, display_name, bio, published_count, created_at]
+      properties:
+        username:
+          type: string
+        display_name:
+          type: string
+        bio:
+          type: string
+          maxLength: 500
+        published_count:
+          type: integer
+          minimum: 0
+        created_at:
+          type: string
+          format: date-time
+
+    MatchRange:
+      type: object
+      required: [start, end]
+      properties:
+        start:
+          type: integer
+          minimum: 0
+        end:
+          type: integer
+          minimum: 0
+
+    PostSummary:
+      type: object
+      required:
+        - id
+        - slug
+        - title
+        - excerpt
+        - status
+        - tags
+        - author
+        - reading_time_minutes
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        excerpt:
+          type: string
+        status:
+          $ref: "#/components/schemas/PostStatus"
+        tags:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+        author:
+          $ref: "#/components/schemas/AuthorSummary"
+        reading_time_minutes:
+          type: integer
+          minimum: 1
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        snippet:
+          type: string
+          nullable: true
+          description: Safe plain-text search snippet when searching
+        title_matches:
+          type: array
+          items:
+            $ref: "#/components/schemas/MatchRange"
+        snippet_matches:
+          type: array
+          items:
+            $ref: "#/components/schemas/MatchRange"
+
+    PostDetail:
+      allOf:
+        - $ref: "#/components/schemas/PostSummary"
+        - type: object
+          required: [content]
+          properties:
+            content:
+              type: string
+              maxLength: 100000
+
+    PaginatedPostList:
+      type: object
+      required: [count, next, previous, results]
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          nullable: true
+        previous:
+          type: string
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/PostSummary"
+
+    TagItem:
+      type: object
+      required: [name, count]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+        count:
+          type: integer
+          minimum: 0
+
+    TagListResponse:
+      type: object
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/TagItem"
+
+    RegisterRequest:
+      type: object
+      required: [username, email, password, password_confirm]
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 150
+        email:
+          type: string
+          format: email
+        display_name:
+          type: string
+          maxLength: 120
+        password:
+          type: string
+          minLength: 8
+        password_confirm:
+          type: string
+          minLength: 8
+
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        display_name:
+          type: string
+          maxLength: 120
+        bio:
+          type: string
+          maxLength: 500
+
+    ChangePasswordRequest:
+      type: object
+      required: [current_password, new_password, new_password_confirm]
+      properties:
+        current_password:
+          type: string
+          minLength: 1
+        new_password:
+          type: string
+          minLength: 8
+        new_password_confirm:
+          type: string
+          minLength: 8
+
+    CreatePostRequest:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        content:
+          type: string
+          maxLength: 100000
+          default: ""
+        tags:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+
+    UpdatePostRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        content:
+          type: string
+          maxLength: 100000
+        tags:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+
+    ApiErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          example: "validation_error"
+        message:
+          type: string
+          example: "Please correct the highlighted fields."
+        field_errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+        request_id:
+          type: string
+          nullable: true

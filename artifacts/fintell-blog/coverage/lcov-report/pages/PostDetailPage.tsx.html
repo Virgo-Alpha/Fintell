@@ -1,0 +1,480 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for pages/PostDetailPage.tsx</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../prettify.css" />
+    <link rel="stylesheet" href="../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="../theme.js"></script>
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        
+        <label class="theme-select quiet">
+            Theme
+            <select id="themeSelect" autocomplete="off">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="legacy">Legacy</option>
+            </select>
+        </label>
+
+        <h1><a href="../index.html">All files</a> / <a href="index.html">pages</a> PostDetailPage.tsx</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">70.45% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>31/44</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">67.3% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>35/52</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">33.33% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>6/18</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">72.5% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>29/40</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line medium'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a>
+<a name='L129'></a><a href='#L129'>129</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Lock } from 'lucide-react';
+import { useDeletePost, usePostDetail, usePublishPost, useUnpublishPost } from '@/features/posts/hooks';
+import { useAuth } from '@/features/auth/AuthContext';
+import { isServiceError } from '@/services';
+import { formatDate } from '@/lib/format';
+import { SafeMarkdown } from '@/components/SafeMarkdown';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { StateBlock } from '@/components/StateBlocks';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
+&nbsp;
+export default function PostDetailPage() {
+  const { slug } = useParams();
+  const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
+  const { toast } = useToast();
+  const post = usePostDetail(slug);
+  const publish = usePublishPost();
+  const unpublish = useUnpublishPost();
+  const del = useDeletePost();
+  const [confirm, setConfirm] = useState&lt;'delete' | 'unpublish' | null&gt;(null);
+&nbsp;
+  const errMsg = <span class="fstat-no" title="function not covered" >(e</span>: unknown) =&gt; (<span class="cstat-no" title="statement not covered" >e instanceof Error ? e.message : 'Something went wrong.');</span>
+&nbsp;
+  if (post.isLoading) {
+    return (
+      &lt;div className="mx-auto max-w-[44rem] space-y-5 px-5 py-20" aria-busy="true" data-testid="skeleton-post"&gt;
+        &lt;Skeleton className="h-3 w-32" /&gt;&lt;Skeleton className="h-14 w-full" /&gt;&lt;Skeleton className="h-14 w-2/3" /&gt;
+        &lt;div className="space-y-3 pt-10"&gt;{Array.from({ length: 8 }).map((_, i) =&gt; &lt;Skeleton key={i} className="h-4 w-full" /&gt;)}&lt;/div&gt;
+      &lt;/div&gt;
+    );
+  }
+&nbsp;
+  if (post.isError) {
+    const status = isServiceError(post.error) ? post.error.status : <span class="branch-1 cbranch-no" title="branch not covered" >0;</span>
+    const props = status === 403
+      ? { eyebrow: 'Private draft', title: 'This draft is not public yet.', body: isAuthenticated ? <span class="branch-0 cbranch-no" title="branch not covered" >'Only its author can read it before publication.' </span>: 'If you wrote it, sign in to continue.' }
+      : status === 404
+        ? { eyebrow: 'Error 404', title: 'This article is gone.', body: 'It may have been unpublished, deleted, or the link is wrong.' }
+        : <span class="branch-1 cbranch-no" title="branch not covered" >{ eyebrow: 'Connection', title: 'We could not load this article.', body: 'Check your connection and try again.' };</span>
+    return (
+      &lt;div className="px-5"&gt;
+        &lt;StateBlock {...props} testId={`state-post-error-${status || <span class="branch-1 cbranch-no" title="branch not covered" >'network'}</span>`}&gt;
+          {status === 0 &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >&lt;Button onClick={<span class="fstat-no" title="function not covered" >()</span> =&gt; <span class="cstat-no" title="statement not covered" >void post.refetch()}</span> data-testid="button-retry"&gt;Retry&lt;/Button&gt;}</span>
+          {status === 403 &amp;&amp; !isAuthenticated &amp;&amp; &lt;Button asChild&gt;&lt;Link to={`/login?next=${encodeURIComponent(`/posts/${slug}`)}`}&gt;Sign in&lt;/Link&gt;&lt;/Button&gt;}
+          &lt;Button asChild variant="outline"&gt;&lt;Link to="/"&gt;Back to articles&lt;/Link&gt;&lt;/Button&gt;
+        &lt;/StateBlock&gt;
+      &lt;/div&gt;
+    );
+  }
+&nbsp;
+  const p = post.data!;
+  const isOwner = user?.username === p.author.username;
+  const isDraft = p.status === 'draft';
+  const busy = publish.isPending || unpublish.isPending || del.isPending;
+&nbsp;
+  const doPublish = <span class="fstat-no" title="function not covered" >() =&gt;</span>
+<span class="cstat-no" title="statement not covered" >    publish.mutate(p.slug, {</span>
+      onSuccess: <span class="fstat-no" title="function not covered" >()</span> =&gt; <span class="cstat-no" title="statement not covered" >toast({ title: 'Published', description: 'Your article is now public.' }),</span>
+      onError: <span class="fstat-no" title="function not covered" >(e</span>) =&gt; <span class="cstat-no" title="statement not covered" >toast({ title: 'Publish failed', description: errMsg(e), variant: 'destructive' }),</span>
+    });
+  const doUnpublish = <span class="fstat-no" title="function not covered" >() =&gt;</span>
+<span class="cstat-no" title="statement not covered" >    unpublish.mutate(p.slug, {</span>
+      onSuccess: <span class="fstat-no" title="function not covered" >()</span> =&gt; { <span class="cstat-no" title="statement not covered" >setConfirm(null); <span class="cstat-no" title="statement not covered" >t</span>oast({ title: 'Moved to drafts' }); }</span>,
+      onError: <span class="fstat-no" title="function not covered" >(e</span>) =&gt; <span class="cstat-no" title="statement not covered" >toast({ title: 'Unpublish failed', description: errMsg(e), variant: 'destructive' }),</span>
+    });
+  const doDelete = () =&gt;
+    del.mutate(p.slug, {
+      onSuccess: () =&gt; { setConfirm(null); toast({ title: 'Article deleted' }); navigate('/my-posts'); },
+      onError: <span class="fstat-no" title="function not covered" >(e</span>) =&gt; <span class="cstat-no" title="statement not covered" >toast({ title: 'Delete failed', description: errMsg(e), variant: 'destructive' }),</span>
+    });
+&nbsp;
+  return (
+    &lt;article className="mx-auto max-w-[44rem] px-5 pb-24 pt-10 sm:pt-14"&gt;
+      &lt;Link to="/" className="mb-10 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground" data-testid="link-back"&gt;&lt;ArrowLeft className="h-4 w-4" /&gt; All articles&lt;/Link&gt;
+&nbsp;
+      {isOwner &amp;&amp; isDraft &amp;&amp; (
+        &lt;div className="mb-8 flex items-start gap-3 rounded-md border border-primary/30 bg-primary/5 p-4 text-sm" role="note" data-testid="notice-draft"&gt;
+          &lt;Lock className="mt-0.5 h-4 w-4 shrink-0 text-primary" /&gt;
+          &lt;p&gt;&lt;strong className="font-semibold"&gt;Private preview.&lt;/strong&gt; This draft is visible only to you. Publish it when it is ready for readers.&lt;/p&gt;
+        &lt;/div&gt;
+      )}
+&nbsp;
+      &lt;header className="animate-rise"&gt;
+        &lt;div className="mb-5 flex flex-wrap items-center gap-3"&gt;
+          {isDraft &amp;&amp; &lt;span className="rounded-sm bg-primary px-2 py-0.5 font-mono text-[0.7rem] uppercase tracking-wider text-primary-foreground" data-testid="badge-draft"&gt;Draft&lt;/span&gt;}
+          {p.tags.map((t) =&gt; (
+            &lt;Link key={t} to={`/?tag=${encodeURIComponent(t)}`} className="font-mono text-xs uppercase tracking-[0.15em] text-primary hover:underline" data-testid={`link-tag-${t}`}&gt;{t}&lt;/Link&gt;
+          ))}
+        &lt;/div&gt;
+        &lt;h1 className="font-display text-4xl font-medium leading-[1.08] tracking-tight text-balance sm:text-[3.4rem]" data-testid="text-post-title"&gt;{p.title}&lt;/h1&gt;
+        &lt;div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 border-y py-4 text-sm text-muted-foreground"&gt;
+          &lt;Link to={`/authors/${p.author.username}`} className="font-medium text-foreground hover:text-primary" data-testid="link-post-author"&gt;{p.author.display_name || <span class="branch-1 cbranch-no" title="branch not covered" >p.author.username}&lt;</span>/Link&gt;
+          &lt;span aria-hidden="true"&gt;·&lt;/span&gt;
+          &lt;span&gt;{p.published_at ? &lt;&gt;Published &lt;time dateTime={p.published_at}&gt;{formatDate(p.published_at)}&lt;/time&gt;&lt;/&gt; : <span class="branch-1 cbranch-no" title="branch not covered" >&lt;&gt;Created {formatDate(p.created_at)}&lt;/&gt;}&lt;</span>/span&gt;
+          {p.updated_at &amp;&amp; p.updated_at !== (p.published_at ?? <span class="branch-1 cbranch-no" title="branch not covered" >p.created_at) &amp;&amp; (&lt;</span>&gt;&lt;span aria-hidden="true"&gt;·&lt;/span&gt;&lt;span&gt;Updated {formatDate(p.updated_at)}&lt;/span&gt;&lt;/&gt;)}
+          &lt;span aria-hidden="true"&gt;·&lt;/span&gt;
+          &lt;span className="font-mono text-xs"&gt;{p.reading_time_minutes} min read&lt;/span&gt;
+        &lt;/div&gt;
+        {isOwner &amp;&amp; (
+          &lt;div className="mt-4 flex flex-wrap gap-2" data-testid="owner-controls"&gt;
+            &lt;Button asChild size="sm" variant="outline"&gt;&lt;Link to={`/posts/${p.slug}/edit`} data-testid="link-edit"&gt;Edit&lt;/Link&gt;&lt;/Button&gt;
+            {isDraft ? (
+              &lt;Button size="sm" onClick={doPublish} disabled={busy} data-testid="button-publish"&gt;{publish.isPending ? <span class="branch-0 cbranch-no" title="branch not covered" >'Publishing…' </span>: 'Publish'}&lt;/Button&gt;
+            ) : (
+              &lt;Button size="sm" variant="outline" onClick={<span class="fstat-no" title="function not covered" >()</span> =&gt; <span class="cstat-no" title="statement not covered" >setConfirm('unpublish')}</span> disabled={busy} data-testid="button-unpublish"&gt;Unpublish&lt;/Button&gt;
+            )}
+            &lt;Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() =&gt; setConfirm('delete')} disabled={busy} data-testid="button-delete"&gt;Delete&lt;/Button&gt;
+          &lt;/div&gt;
+        )}
+      &lt;/header&gt;
+&nbsp;
+      &lt;div className="mt-12"&gt;
+        {p.content.trim() ? &lt;SafeMarkdown content={p.content} /&gt; : <span class="branch-1 cbranch-no" title="branch not covered" >&lt;p className="font-display text-lg italic text-muted-foreground"&gt;This draft has no content yet.&lt;/p&gt;}</span>
+      &lt;/div&gt;
+&nbsp;
+      &lt;footer className="mt-16 border-t pt-8 text-sm text-muted-foreground"&gt;
+        Written by &lt;Link to={`/authors/${p.author.username}`} className="font-medium text-foreground hover:text-primary"&gt;{p.author.display_name || <span class="branch-1 cbranch-no" title="branch not covered" >p.author.username}&lt;</span>/Link&gt;.
+      &lt;/footer&gt;
+&nbsp;
+      &lt;ConfirmDialog open={confirm === 'unpublish'} onOpenChange={<span class="fstat-no" title="function not covered" >(o</span>) =&gt; <span class="cstat-no" title="statement not covered" >!o &amp;&amp; setConfirm(null)}</span> title="Unpublish this article?" description="It will return to your drafts and disappear from public listings until you publish again." confirmLabel="Unpublish" pending={unpublish.isPending} onConfirm={doUnpublish} /&gt;
+      &lt;ConfirmDialog open={confirm === 'delete'} onOpenChange={<span class="fstat-no" title="function not covered" >(o</span>) =&gt; <span class="cstat-no" title="statement not covered" >!o &amp;&amp; setConfirm(null)}</span> title="Delete this article?" description="This permanently removes the article. It cannot be undone." confirmLabel="Delete" destructive pending={del.isPending} onConfirm={doDelete} /&gt;
+    &lt;/article&gt;
+  );
+}
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
+                at 2026-12-12T11:12:07.452Z
+            </div>
+        <script src="../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../sorter.js"></script>
+        <script src="../block-navigation.js"></script>
+    </body>
+</html>
+    
