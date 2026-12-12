@@ -1,0 +1,100 @@
+#!/bin/sh
+set -eu
+
+ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+TEST_PROJECT="fintell-tests-$$"
+TEST_PORT=$((20000 + $$ % 20000))
+export PRODUCTION_PORT="$TEST_PORT"
+TEMP_PLAYWRIGHT_PATH=""
+TESTS_FAILED=0
+
+compose() {
+  docker compose -p "$TEST_PROJECT" "$@"
+}
+
+cleanup() {
+  compose --profile production down --volumes --remove-orphans >/dev/null 2>&1 || true
+  if [ -n "$TEMP_PLAYWRIGHT_PATH" ]; then
+    rm -rf "$TEMP_PLAYWRIGHT_PATH"
+  fi
+}
+
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+command -v docker >/dev/null 2>&1 || {
+  echo "Docker is required to run the PostgreSQL backend and integration tests." >&2
+  exit 1
+}
+command -v npm >/dev/null 2>&1 || {
+  echo "Node.js and npm are required to run the frontend tests." >&2
+  exit 1
+}
+
+if [ ! -x "$ROOT_DIR/frontend/node_modules/.bin/vitest" ]; then
+  echo "Installing frontend dependencies..."
+  (cd "$ROOT_DIR/frontend" && npm ci)
+fi
+
+echo "Running frontend unit tests with coverage..."
+if ! (cd "$ROOT_DIR/frontend" && npm run test:coverage); then
+  TESTS_FAILED=1
+fi
+
+PLAYWRIGHT_CHROMIUM=$(cd "$ROOT_DIR/frontend" && node -e 'process.stdout.write(require("playwright").chromium.executablePath())')
+if [ ! -x "$PLAYWRIGHT_CHROMIUM" ]; then
+  echo "Installing Playwright Chromium into a temporary directory..."
+  TEMP_PLAYWRIGHT_PATH="/tmp/$TEST_PROJECT-playwright"
+  export PLAYWRIGHT_BROWSERS_PATH="$TEMP_PLAYWRIGHT_PATH"
+  (cd "$ROOT_DIR/frontend" && npx playwright install chromium)
+else
+  echo "Using installed Playwright Chromium: $PLAYWRIGHT_CHROMIUM"
+fi
+
+echo "Running frontend mock-mode browser tests..."
+if ! (cd "$ROOT_DIR/frontend" && npm run test:e2e); then
+  TESTS_FAILED=1
+fi
+
+echo "Starting an isolated PostgreSQL-backed production image for API tests..."
+compose --profile production up -d --build production-web
+
+echo "Running backend PostgreSQL tests with coverage..."
+if ! compose --profile production run --build --rm backend pytest; then
+  TESTS_FAILED=1
+fi
+
+wait_for_api() {
+  echo "Waiting for the isolated API to become healthy..."
+  attempt=0
+  until compose --profile production exec -T production-web python -c \
+    'import os, urllib.request; urllib.request.urlopen("http://127.0.0.1:" + os.environ["PORT"] + "/health/", timeout=2)' \
+    >/dev/null 2>&1; do
+    attempt=$((attempt + 1))
+    if [ "$attempt" -ge 45 ]; then
+      echo "The PostgreSQL-backed API did not become healthy." >&2
+      return 1
+    fi
+    sleep 1
+  done
+}
+
+wait_for_api
+echo "Running real-backend desktop browser tests..."
+if ! (cd "$ROOT_DIR/frontend" && E2E_REAL_API=1 E2E_BASE_URL="http://localhost:$TEST_PORT" npm run test:e2e -- e2e/backend-integration.spec.ts --project=chromium-desktop); then
+  TESTS_FAILED=1
+fi
+
+compose --profile production restart production-web
+wait_for_api
+echo "Running real-backend mobile browser tests..."
+if ! (cd "$ROOT_DIR/frontend" && E2E_REAL_API=1 E2E_BASE_URL="http://localhost:$TEST_PORT" npm run test:e2e -- e2e/backend-integration.spec.ts --project=chromium-mobile); then
+  TESTS_FAILED=1
+fi
+
+if [ "$TESTS_FAILED" -ne 0 ]; then
+  echo "One or more test suites failed. Review the reports above." >&2
+  exit 1
+fi
+echo "All frontend and backend tests passed. Coverage reports are shown above."

@@ -52,7 +52,7 @@ services:
     environment:
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-production-image-test-secret-change-me}
       DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
-      DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:8081
+      DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:${PRODUCTION_PORT:-8081}
       DJANGO_SECURE_SSL_REDIRECT: "false"
       DJANGO_SECURE_COOKIES: "false"
       POSTGRES_DB: ${POSTGRES_DB:-fintell}
@@ -65,7 +65,7 @@ services:
     depends_on:
       db: { condition: service_healthy }
     ports:
-      - "8081:8081"
+      - "${PRODUCTION_PORT:-8081}:8081"
 
   frontend:
     build:
