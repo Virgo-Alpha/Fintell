@@ -1,0 +1,26 @@
+FROM node:22-alpine AS frontend-build
+WORKDIR /frontend
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ ./
+ARG VITE_API_MODE=http
+ENV VITE_API_MODE=$VITE_API_MODE
+ARG VITE_SHOW_DEMO_ACCOUNTS=true
+ENV VITE_SHOW_DEMO_ACCOUNTS=$VITE_SHOW_DEMO_ACCOUNTS
+RUN npm run build
+
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DJANGO_SETTINGS_MODULE=config.settings_production
+RUN apt-get update && apt-get install -y --no-install-recommends nginx gettext-base supervisor libpq5 && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY backend/ /app/
+COPY --from=frontend-build /frontend/dist/ /var/www/fintell/
+COPY deploy/nginx-production.conf.template /app/nginx-production.conf.template
+COPY deploy/supervisord.conf /app/supervisord.conf
+COPY deploy/start-production.sh /app/start-production.sh
+RUN useradd --create-home --uid 10001 fintell && mkdir -p /app/staticfiles /tmp/nginx/client_body /tmp/nginx/proxy_temp /tmp/nginx/fastcgi_temp /tmp/nginx/uwsgi_temp /tmp/nginx/scgi_temp && chown -R fintell:fintell /app /var/www/fintell /tmp/nginx
+EXPOSE 8080
+USER fintell
+ENTRYPOINT ["/app/start-production.sh"]

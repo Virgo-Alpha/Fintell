@@ -4,9 +4,9 @@ import {
   SYNTHETIC_DEMO_CREDENTIALS,
   type StoredMockPost,
   type StoredMockUser,
-} from './fixtures';
+} from "./fixtures";
 
-export const MOCK_STORAGE_NAMESPACE = 'fintell:demo:v1';
+export const MOCK_STORAGE_NAMESPACE = "fintell:demo:v1";
 export const MOCK_POSTS_KEY = `${MOCK_STORAGE_NAMESPACE}:posts`;
 export const MOCK_USERS_KEY = `${MOCK_STORAGE_NAMESPACE}:users`;
 /** Separate mock-only session identity key (never stores passwords or tokens) */
@@ -25,7 +25,7 @@ export interface MockStateStore {
 }
 
 function safeReadStorage<T>(key: string): T | null {
-  if (typeof window === 'undefined' || !window.localStorage) return null;
+  if (typeof window === "undefined" || !window.localStorage) return null;
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return null;
@@ -36,7 +36,7 @@ function safeReadStorage<T>(key: string): T | null {
 }
 
 function safeWriteStorage(key: string, value: unknown): void {
-  if (typeof window === 'undefined' || !window.localStorage) return;
+  if (typeof window === "undefined" || !window.localStorage) return;
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
@@ -45,7 +45,7 @@ function safeWriteStorage(key: string, value: unknown): void {
 }
 
 function safeRemoveStorage(key: string): void {
-  if (typeof window === 'undefined' || !window.localStorage) return;
+  if (typeof window === "undefined" || !window.localStorage) return;
   try {
     window.localStorage.removeItem(key);
   } catch {
@@ -112,7 +112,8 @@ export function createMockStateStore(): MockStateStore {
     getSessionUsername() {
       if (memorySession !== undefined) return memorySession;
       const stored = safeReadStorage<string | null>(MOCK_SESSION_KEY);
-      memorySession = typeof stored === 'string' && stored.length > 0 ? stored : null;
+      memorySession =
+        typeof stored === "string" && stored.length > 0 ? stored : null;
       return memorySession;
     },
     setSessionUsername(username) {

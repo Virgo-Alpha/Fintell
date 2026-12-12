@@ -2,7 +2,7 @@
 
 ## 1. Objective and boundaries
 
-Build a complete, responsive, runnable React frontend for the Fintell platform. The assignment requires React, forms for adding/updating/deleting posts, responsive list/grid rendering, React state management, and integration with a REST API; routing is a bonus. The eventual backend is Django REST Framework (DRF) with PostgreSQL. **Do not build a real backend or database in this stage.** The application must be demonstrable entirely through a stateful mock services implementation. Export all source code to GitHub; avoid proprietary runtime dependencies or platform-specific APIs.
+Build a complete, responsive, runnable React frontend for the Fintell platform. The assignment requires React, forms for adding/updating/deleting posts, responsive list/grid rendering, React state management, and integration with a REST API; routing is a bonus. The backend is Django REST Framework (DRF) with PostgreSQL; this document describes the frontend implementation stage. **Do not build a real backend or database in this stage.** The application must be demonstrable entirely through a stateful mock services implementation. Export all source code to GitHub; avoid proprietary runtime dependencies or platform-specific APIs.
 
 ## 2. Mandatory stack
 

@@ -1,22 +1,22 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useServices } from '@/features/services/ServicesContext';
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServices } from "@/features/services/ServicesContext";
 import type {
   CreatePostPayload,
   MyPostsQuery,
   PostListQuery,
   UpdatePostPayload,
-} from '@/services';
+} from "@/services";
 
 export const postKeys = {
-  all: ['posts'] as const,
-  publishedLists: () => [...postKeys.all, 'published'] as const,
+  all: ["posts"] as const,
+  publishedLists: () => [...postKeys.all, "published"] as const,
   publishedList: (query: PostListQuery) =>
     [...postKeys.publishedLists(), query] as const,
-  mineAll: () => [...postKeys.all, 'mine'] as const,
+  mineAll: () => [...postKeys.all, "mine"] as const,
   mineList: (query: MyPostsQuery) => [...postKeys.mineAll(), query] as const,
-  details: () => [...postKeys.all, 'detail'] as const,
+  details: () => [...postKeys.all, "detail"] as const,
   detail: (slug: string) => [...postKeys.details(), slug] as const,
-  tags: () => ['tags'] as const,
+  tags: () => ["tags"] as const,
 };
 
 export function usePublishedPosts(query: PostListQuery) {
@@ -39,7 +39,7 @@ export function useMyPosts(query: MyPostsQuery, enabled = true) {
 export function usePostDetail(slug: string | undefined) {
   const services = useServices();
   return useQuery({
-    queryKey: postKeys.detail(slug ?? ''),
+    queryKey: postKeys.detail(slug ?? ""),
     queryFn: () => services.posts.getBySlug(slug!),
     enabled: Boolean(slug),
     retry: false,
@@ -97,7 +97,7 @@ export function useDeletePost() {
       queryClient.invalidateQueries({ queryKey: postKeys.publishedLists() });
       queryClient.invalidateQueries({ queryKey: postKeys.mineAll() });
       queryClient.invalidateQueries({ queryKey: postKeys.tags() });
-      queryClient.invalidateQueries({ queryKey: ['authors'] });
+      queryClient.invalidateQueries({ queryKey: ["authors"] });
     },
   });
 }
@@ -112,7 +112,7 @@ export function usePublishPost() {
       queryClient.invalidateQueries({ queryKey: postKeys.publishedLists() });
       queryClient.invalidateQueries({ queryKey: postKeys.mineAll() });
       queryClient.invalidateQueries({ queryKey: postKeys.tags() });
-      queryClient.invalidateQueries({ queryKey: ['authors'] });
+      queryClient.invalidateQueries({ queryKey: ["authors"] });
     },
   });
 }
@@ -127,7 +127,7 @@ export function useUnpublishPost() {
       queryClient.invalidateQueries({ queryKey: postKeys.publishedLists() });
       queryClient.invalidateQueries({ queryKey: postKeys.mineAll() });
       queryClient.invalidateQueries({ queryKey: postKeys.tags() });
-      queryClient.invalidateQueries({ queryKey: ['authors'] });
+      queryClient.invalidateQueries({ queryKey: ["authors"] });
     },
   });
 }

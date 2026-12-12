@@ -1,18 +1,18 @@
-import type { MatchRange } from '@/services/contracts';
+import type { MatchRange } from "@/services/contracts";
 
-const SAFE_URL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
+const SAFE_URL_PROTOCOLS = new Set(["http:", "https:", "mailto:"]);
 
 export const RESERVED_SLUGS = new Set([
-  'mine',
-  'write',
-  'new',
-  'edit',
-  'login',
-  'register',
-  'settings',
-  'authors',
-  'tags',
-  'api',
+  "mine",
+  "write",
+  "new",
+  "edit",
+  "login",
+  "register",
+  "settings",
+  "authors",
+  "tags",
+  "api",
 ]);
 
 function hasControlChars(str: string): boolean {
@@ -36,8 +36,8 @@ export function sanitizeUrl(rawUrl: string | undefined | null): string | null {
   if (hasControlChars(trimmed)) return null;
 
   // Allow safe hash anchors and single-slash relative paths
-  if (trimmed.startsWith('#')) return trimmed;
-  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
+  if (trimmed.startsWith("#")) return trimmed;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return trimmed;
 
   try {
     const parsed = new URL(trimmed);
@@ -57,12 +57,12 @@ export function sanitizeUrl(rawUrl: string | undefined | null): string | null {
 export function isSafeInternalPath(path: string | null | undefined): boolean {
   if (!path) return false;
   const trimmed = path.trim();
-  if (!trimmed.startsWith('/')) return false;
-  if (trimmed.startsWith('//') || trimmed.startsWith('/\\')) return false;
+  if (!trimmed.startsWith("/")) return false;
+  if (trimmed.startsWith("//") || trimmed.startsWith("/\\")) return false;
   if (hasControlChars(trimmed)) return false;
   try {
-    const url = new URL(trimmed, 'https://fintell.local');
-    return url.origin === 'https://fintell.local';
+    const url = new URL(trimmed, "https://fintell.local");
+    return url.origin === "https://fintell.local";
   } catch {
     return false;
   }
@@ -70,7 +70,7 @@ export function isSafeInternalPath(path: string | null | undefined): boolean {
 
 export function getSafeReturnPath(
   path: string | null | undefined,
-  fallback = '/',
+  fallback = "/",
 ): string {
   return isSafeInternalPath(path) ? path!.trim() : fallback;
 }
@@ -79,22 +79,22 @@ export function getSafeReturnPath(
  * Converts Markdown into clean plain text for excerpts, reading time, and search snippets.
  */
 export function stripMarkdown(markdown: string): string {
-  if (!markdown) return '';
+  if (!markdown) return "";
   return markdown
     .replace(/```[\s\S]*?```/g, (block) =>
-      block.replace(/^```[^\n]*\n?/, '').replace(/```$/, ' '),
+      block.replace(/^```[^\n]*\n?/, "").replace(/```$/, " "),
     )
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/^#{1,6}\s+/gm, '')
-    .replace(/^>\s?/gm, '')
-    .replace(/^(\s*[-*+]|\s*\d+\.)\s+/gm, '')
-    .replace(/[*~]{1,3}([^*~]+)[*~]{1,3}/g, '$1')
-    .replace(/(^|[^\w])_{1,3}([^_]+)_{1,3}(?=$|[^\w])/g, '$1$2')
-    .replace(/<[^>]+>/g, '')
-    .replace(/\r?\n+/g, ' ')
-    .replace(/\s+/g, ' ')
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/^>\s?/gm, "")
+    .replace(/^(\s*[-*+]|\s*\d+\.)\s+/gm, "")
+    .replace(/[*~]{1,3}([^*~]+)[*~]{1,3}/g, "$1")
+    .replace(/(^|[^\w])_{1,3}([^_]+)_{1,3}(?=$|[^\w])/g, "$1$2")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\r?\n+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -107,10 +107,10 @@ export function computeReadingTime(markdown: string): number {
 
 export function createExcerpt(markdown: string, maxLength = 200): string {
   const plain = stripMarkdown(markdown);
-  if (!plain) return '';
+  if (!plain) return "";
   if (plain.length <= maxLength) return plain;
   const sliced = plain.slice(0, maxLength);
-  const lastSpace = sliced.lastIndexOf(' ');
+  const lastSpace = sliced.lastIndexOf(" ");
   const cut = lastSpace > maxLength * 0.6 ? sliced.slice(0, lastSpace) : sliced;
   return `${cut.trimEnd()}…`;
 }
@@ -125,8 +125,8 @@ export function normalizeTags(rawTags: string[]): string[] {
     const clean = raw
       .trim()
       .toLowerCase()
-      .replace(/\s+/g, '-')
-      .replace(/[^a-z0-9-]/g, '');
+      .replace(/\s+/g, "-")
+      .replace(/[^a-z0-9-]/g, "");
     if (!clean || clean.length > 40) continue;
     if (!seen.has(clean)) {
       seen.add(clean);
@@ -141,14 +141,14 @@ export function slugifyTitle(title: string): string {
   const base = title
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '')
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
     .slice(0, 72);
 
   if (!base || RESERVED_SLUGS.has(base)) {
-    return `${base || 'post'}-article`;
+    return `${base || "post"}-article`;
   }
   return base;
 }
@@ -160,7 +160,7 @@ export function tokenizeSearchQuery(query: string): string[] {
         .toLowerCase()
         .trim()
         .split(/\s+/)
-        .map((t) => t.replace(/[^\p{L}\p{N}_-]/gu, ''))
+        .map((t) => t.replace(/[^\p{L}\p{N}_-]/gu, ""))
         .filter((t) => t.length >= 1),
     ),
   );
@@ -210,7 +210,7 @@ export function buildSearchSnippet(
   maxLength = 210,
 ): { snippet: string; matches: MatchRange[] } {
   const plain = stripMarkdown(markdown);
-  if (!plain) return { snippet: '', matches: [] };
+  if (!plain) return { snippet: "", matches: [] };
 
   const allMatches = findMatchRanges(plain, query);
   if (allMatches.length === 0) {
@@ -228,20 +228,20 @@ export function buildSearchSnippet(
 
   // Snap to word boundaries
   if (start > 0) {
-    const nextSpace = plain.indexOf(' ', start);
+    const nextSpace = plain.indexOf(" ", start);
     if (nextSpace !== -1 && nextSpace < first.start) {
       start = nextSpace + 1;
     }
   }
   if (end < plain.length) {
-    const lastSpace = plain.lastIndexOf(' ', end);
+    const lastSpace = plain.lastIndexOf(" ", end);
     if (lastSpace > first.end) {
       end = lastSpace;
     }
   }
 
-  const prefix = start > 0 ? '…' : '';
-  const suffix = end < plain.length ? '…' : '';
+  const prefix = start > 0 ? "…" : "";
+  const suffix = end < plain.length ? "…" : "";
   const snippet = `${prefix}${plain.slice(start, end).trim()}${suffix}`;
   const matches = findMatchRanges(snippet, query);
 
@@ -280,10 +280,16 @@ export function segmentTextByRanges(
     const safeStart = Math.max(cursor, range.start);
     const safeEnd = Math.min(text.length, range.end);
     if (safeStart > cursor) {
-      segments.push({ text: text.slice(cursor, safeStart), highlighted: false });
+      segments.push({
+        text: text.slice(cursor, safeStart),
+        highlighted: false,
+      });
     }
     if (safeEnd > safeStart) {
-      segments.push({ text: text.slice(safeStart, safeEnd), highlighted: true });
+      segments.push({
+        text: text.slice(safeStart, safeEnd),
+        highlighted: true,
+      });
       cursor = safeEnd;
     }
   }

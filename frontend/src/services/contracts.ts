@@ -1,27 +1,29 @@
-import type { components } from '@/types/openapi.generated';
+import type { components } from "@/types/openapi.generated";
 
-export type ApiMode = 'mock' | 'http';
+export type ApiMode = "mock" | "http";
 
-export type PostStatus = components['schemas']['PostStatus'];
-export type PostSort = components['schemas']['PostSort'];
-export type AuthUser = components['schemas']['AuthUser'];
-export type AuthorSummary = components['schemas']['AuthorSummary'];
-export type AuthorProfile = components['schemas']['AuthorProfile'];
-export type MatchRange = components['schemas']['MatchRange'];
-export type PostSummary = components['schemas']['PostSummary'];
-export type PostDetail = components['schemas']['PostDetail'];
-export type PaginatedPostList = components['schemas']['PaginatedPostList'];
-export type TagItem = components['schemas']['TagItem'];
-export type TagListResponse = components['schemas']['TagListResponse'];
+export type PostStatus = components["schemas"]["PostStatus"];
+export type PostSort = components["schemas"]["PostSort"];
+export type AuthUser = components["schemas"]["AuthUser"];
+export type AuthorSummary = components["schemas"]["AuthorSummary"];
+export type AuthorProfile = components["schemas"]["AuthorProfile"];
+export type MatchRange = components["schemas"]["MatchRange"];
+export type PostSummary = components["schemas"]["PostSummary"];
+export type PostDetail = components["schemas"]["PostDetail"];
+export type PaginatedPostList = components["schemas"]["PaginatedPostList"];
+export type TagItem = components["schemas"]["TagItem"];
+export type TagListResponse = components["schemas"]["TagListResponse"];
 
-export type RegisterPayload = components['schemas']['RegisterRequest'];
-export type LoginPayload = components['schemas']['LoginRequest'];
-export type UpdateProfilePayload = components['schemas']['UpdateProfileRequest'];
-export type ChangePasswordPayload = components['schemas']['ChangePasswordRequest'];
-export type CreatePostPayload = components['schemas']['CreatePostRequest'];
-export type UpdatePostPayload = components['schemas']['UpdatePostRequest'];
-export type ApiErrorPayload = components['schemas']['ApiErrorResponse'];
-export type MessageResponse = components['schemas']['MessageResponse'];
+export type RegisterPayload = components["schemas"]["RegisterRequest"];
+export type LoginPayload = components["schemas"]["LoginRequest"];
+export type UpdateProfilePayload =
+  components["schemas"]["UpdateProfileRequest"];
+export type ChangePasswordPayload =
+  components["schemas"]["ChangePasswordRequest"];
+export type CreatePostPayload = components["schemas"]["CreatePostRequest"];
+export type UpdatePostPayload = components["schemas"]["UpdatePostRequest"];
+export type ApiErrorPayload = components["schemas"]["ApiErrorResponse"];
+export type MessageResponse = components["schemas"]["MessageResponse"];
 
 export type FieldErrors = Record<string, string[]>;
 
@@ -55,7 +57,7 @@ export class ServiceError extends Error {
     requestId?: string | null;
   }) {
     super(options.message);
-    this.name = 'ServiceError';
+    this.name = "ServiceError";
     this.status = options.status;
     this.code = options.code;
     this.fieldErrors = options.fieldErrors;
@@ -113,7 +115,7 @@ export interface BlogServices {
   readonly authors: AuthorsService;
   readonly posts: PostsService;
   readonly tags: TagsService;
-  /** Clearly labelled synthetic demo accounts, present only in mock mode */
+  /** Clearly labelled synthetic demo credentials, enabled for mock and demo builds */
   readonly demoAccounts?: ReadonlyArray<DemoAccountInfo>;
   /** Available only in development/test mock mode to restore seeded demo state */
   resetDemoData?: () => void;

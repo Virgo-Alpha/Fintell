@@ -6,10 +6,10 @@ import {
   useMemo,
   useState,
   type ReactNode,
-} from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { useServices } from '@/features/services/ServicesContext';
-import { postKeys } from '@/features/posts/hooks';
+} from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useServices } from "@/features/services/ServicesContext";
+import { postKeys } from "@/features/posts/hooks";
 import type {
   AuthUser,
   ChangePasswordPayload,
@@ -17,7 +17,7 @@ import type {
   MessageResponse,
   RegisterPayload,
   UpdateProfilePayload,
-} from '@/services';
+} from "@/services";
 
 export interface AuthContextValue {
   user: AuthUser | null;
@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const clearPrivateQueries = useCallback(() => {
     queryClient.removeQueries({ queryKey: postKeys.mineAll() });
-    queryClient.invalidateQueries({ queryKey: postKeys.details() });
+    queryClient.removeQueries({ queryKey: postKeys.details() });
   }, [queryClient]);
 
   const refreshUser = useCallback(async (): Promise<AuthUser | null> => {
@@ -108,7 +108,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (payload: UpdateProfilePayload): Promise<AuthUser> => {
       const updated = await services.auth.updateProfile(payload);
       setUser(updated);
-      queryClient.invalidateQueries({ queryKey: ['authors', updated.username] });
+      queryClient.invalidateQueries({
+        queryKey: ["authors", updated.username],
+      });
       queryClient.invalidateQueries({ queryKey: postKeys.all });
       return updated;
     },
@@ -152,7 +154,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
   if (!ctx) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return ctx;
 }

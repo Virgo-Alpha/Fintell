@@ -23,7 +23,7 @@ Complete the imported React application using Django REST Framework, PostgreSQL,
 ## 4. Implement data models and migrations
 - Create custom User before first application migration; username, unique private email, display name, bio, Django password hash. Post: author FK, unique stable slug, title, Markdown `TextField`, derived plain searchable content, excerpt, reading time, draft/published status, created/updated/published timestamps, search vector. Tag: normalized unique name/slug; Post–Tag many-to-many.
 - Define constraints, lengths, indexes on status/publication date and author/status; define deletion behavior and stable ordering. Generate unique slugs robustly under concurrency, reserve `mine`, use transactions for multi-table writes. Avoid duplicating full article into a separate database.
-- Add migrations and synthetic seed management command (explicit opt-in; never seed production automatically). Test fresh migrations and integrity constraints.
+- Add migrations and a synthetic seed management command. Run it on local Compose and production startup to provide the demo accounts/posts; local startup restores the fixture baseline while production only inserts missing records. Test fresh migrations and integrity constraints.
 - Gate: models migrate on clean PostgreSQL, fixtures created and constraints enforced.
 
 ## 5. Implement accounts and session authentication
@@ -81,7 +81,7 @@ Complete the imported React application using Django REST Framework, PostgreSQL,
 
 ## 14. Deploy manually to Render + Neon
 - Before provisioning, verify current free-tier availability/limits, Docker support, registry access and account requirements; pricing and platform restrictions can change. Create Neon PostgreSQL database, configure TLS connection and appropriate pooling/connection settings; use direct connection for migrations if needed. Keep credentials in Render environment variables.
-- Create Render Docker web service from validated image or repository Dockerfile. Configure `PORT`, secret key, database URL, allowed hosts, CSRF trusted origins, production debug/security settings and health check path. Run migrations safely on deploy; verify static assets and SPA routing. Configure public HTTPS URL.
+- Create Render Docker web service from validated image or repository Dockerfile. Configure `PORT`, secret key, PostgreSQL connection settings, allowed hosts, CSRF trusted origins, production debug/security settings and health check path. Run migrations and demo seeding on startup; verify static assets and SPA routing. Configure public HTTPS URL.
 - Test browser login/CSRF and CRUD/search/pagination against deployed service, confirm database survives restart/redeploy, check cold-start behavior, logs and health. Seed demo data only intentionally; avoid sharing privileged admin credentials. No SMTP/email setup.
 - Gate: working public demo URL or explicitly documented hosting blocker with local Docker fallback. Free-tier limits, sleep/cold starts and database quotas documented. This checklist does not claim deployment has already occurred.
 

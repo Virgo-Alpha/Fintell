@@ -1,5 +1,5 @@
-import { createContext, useContext, type ReactNode } from 'react';
-import { services as defaultServices, type BlogServices } from '@/services';
+import { createContext, useContext, type ReactNode } from "react";
+import { services as defaultServices, type BlogServices } from "@/services";
 
 const ServicesContext = createContext<BlogServices>(defaultServices);
 

@@ -1,6 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap');
-@import 'tailwindcss';
-@import 'tw-animate-css';
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap");
+@import "tailwindcss";
+@import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
@@ -115,9 +115,9 @@
   --chart-5: 280 15% 40%;
   --mark: 44 90% 78%;
 
-  --app-font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
-  --app-font-serif: 'Newsreader', Georgia, serif;
-  --app-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --app-font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --app-font-serif: "Newsreader", Georgia, serif;
+  --app-font-mono: "JetBrains Mono", ui-monospace, monospace;
   --radius: 0.5rem; /* 8px */
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
@@ -290,7 +290,7 @@
  */
 @layer utilities {
   /* Hide ugly search cancel button in Chrome until we can style it properly */
-  input[type='search']::-webkit-search-cancel-button {
+  input[type="search"]::-webkit-search-cancel-button {
     @apply hidden;
   }
 
@@ -318,7 +318,7 @@
    */
   .toggle-elevate::before,
   .toggle-elevate-2::before {
-    content: '';
+    content: "";
     pointer-events: none;
     position: absolute;
     inset: 0px;
@@ -350,7 +350,7 @@
   .active-elevate:not(.no-default-active-elevate)::after,
   .hover-elevate-2:not(.no-default-hover-elevate)::after,
   .active-elevate-2:not(.no-default-active-elevate)::after {
-    content: '';
+    content: "";
     pointer-events: none;
     position: absolute;
     inset: 0px;
@@ -386,12 +386,29 @@ mark.fintell-mark {
   border-radius: 2px;
   padding: 0 1px;
 }
-::selection { background: hsl(var(--primary) / 0.18); }
-@keyframes fintell-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.animate-rise { animation: fintell-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.font-display { font-family: var(--app-font-serif); }
+::selection {
+  background: hsl(var(--primary) / 0.18);
+}
+@keyframes fintell-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-rise {
+  animation: fintell-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.font-display {
+  font-family: var(--app-font-serif);
+}
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

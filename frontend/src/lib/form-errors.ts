@@ -1,5 +1,5 @@
-import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
-import { isServiceError } from '@/services';
+import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
+import { isServiceError } from "@/services";
 
 /**
  * Maps backend `field_errors` from a ServiceError onto React Hook Form fields.
@@ -8,12 +8,12 @@ import { isServiceError } from '@/services';
 export function applyServiceFieldErrors<T extends FieldValues>(
   error: unknown,
   setError: UseFormSetError<T>,
-  allowedFields: readonly (Path<T>)[],
+  allowedFields: readonly Path<T>[],
 ): string {
   if (!isServiceError(error)) {
     return error instanceof Error
       ? error.message
-      : 'An unexpected error occurred. Please try again.';
+      : "An unexpected error occurred. Please try again.";
   }
 
   if (error.fieldErrors) {
@@ -21,7 +21,7 @@ export function applyServiceFieldErrors<T extends FieldValues>(
     for (const [field, messages] of Object.entries(error.fieldErrors)) {
       if (allowedSet.has(field) && Array.isArray(messages) && messages[0]) {
         setError(field as Path<T>, {
-          type: 'server',
+          type: "server",
           message: messages[0],
         });
       }

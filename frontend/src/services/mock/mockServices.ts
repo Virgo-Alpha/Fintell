@@ -7,7 +7,7 @@ import {
   slugifyTitle,
   stripMarkdown,
   tokenizeSearchQuery,
-} from '@/lib/markdown';
+} from "@/lib/markdown";
 import {
   ServiceError,
   type AuthorProfile,
@@ -27,13 +27,13 @@ import {
   type TagListResponse,
   type UpdatePostPayload,
   type UpdateProfilePayload,
-} from '@/services/contracts';
+} from "@/services/contracts";
 import {
   SYNTHETIC_DEMO_CREDENTIALS,
   type StoredMockPost,
   type StoredMockUser,
-} from './fixtures';
-import { createMockStateStore, type MockStateStore } from './storage';
+} from "./fixtures";
+import { createMockStateStore, type MockStateStore } from "./storage";
 
 const PAGE_SIZE = 12;
 
@@ -53,11 +53,11 @@ function makeRequestId(): string {
 
 function validationError(
   fieldErrors: FieldErrors,
-  message = 'Please correct the highlighted fields.',
+  message = "Please correct the highlighted fields.",
 ): ServiceError {
   return new ServiceError({
     status: 400,
-    code: 'validation_error',
+    code: "validation_error",
     message,
     fieldErrors,
     requestId: makeRequestId(),
@@ -101,7 +101,9 @@ function computeRelevanceScore(post: StoredMockPost, query: string): number {
   return score;
 }
 
-export function createMockServices(options: MockServiceOptions = {}): BlogServices {
+export function createMockServices(
+  options: MockServiceOptions = {},
+): BlogServices {
   const latencyMs = options.latencyMs ?? 120;
   const store = options.store ?? createMockStateStore();
 
@@ -117,8 +119,8 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
     if (!user) {
       throw new ServiceError({
         status: 401,
-        code: 'not_authenticated',
-        message: 'Authentication credentials were not provided.',
+        code: "not_authenticated",
+        message: "Authentication credentials were not provided.",
         requestId: makeRequestId(),
       });
     }
@@ -177,7 +179,10 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
     return summary;
   }
 
-  function toPostDetail(post: StoredMockPost, users: StoredMockUser[]): PostDetail {
+  function toPostDetail(
+    post: StoredMockPost,
+    users: StoredMockUser[],
+  ): PostDetail {
     return {
       ...toPostSummary(post, users),
       content: post.content,
@@ -189,7 +194,7 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
     users: StoredMockUser[],
     page: number,
     searchQuery?: string,
-    basePath = '/api/v1/posts/',
+    basePath = "/api/v1/posts/",
   ): PaginatedPostList {
     const safePage = Math.max(1, Math.floor(page || 1));
     const count = posts.length;
@@ -214,7 +219,7 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
     const dateKey = (p: StoredMockPost) =>
       new Date(p.published_at || p.updated_at || p.created_at).getTime();
 
-    if (sort === 'relevance' && searchQuery?.trim()) {
+    if (sort === "relevance" && searchQuery?.trim()) {
       return list.sort((a, b) => {
         const scoreDiff =
           computeRelevanceScore(b, searchQuery) -
@@ -226,7 +231,7 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
       });
     }
 
-    if (sort === 'oldest') {
+    if (sort === "oldest") {
       return list.sort((a, b) => {
         const timeDiff = dateKey(a) - dateKey(b);
         if (timeDiff !== 0) return timeDiff;
@@ -242,7 +247,10 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
     });
   }
 
-  function generateUniqueSlug(title: string, existingPosts: StoredMockPost[]): string {
+  function generateUniqueSlug(
+    title: string,
+    existingPosts: StoredMockPost[],
+  ): string {
     const base = slugifyTitle(title);
     const taken = new Set(existingPosts.map((p) => p.slug));
     if (!taken.has(base)) return base;
@@ -259,28 +267,28 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
   ): FieldErrors {
     const errors: FieldErrors = {};
     if (requireTitle || input.title !== undefined) {
-      const trimmedTitle = (input.title ?? '').trim();
+      const trimmedTitle = (input.title ?? "").trim();
       if (!trimmedTitle) {
-        errors.title = ['Title is required.'];
+        errors.title = ["Title is required."];
       } else if (trimmedTitle.length > 200) {
-        errors.title = ['Title must be 200 characters or fewer.'];
+        errors.title = ["Title must be 200 characters or fewer."];
       }
     }
     if (input.content !== undefined && input.content.length > 100_000) {
-      errors.content = ['Content must be 100,000 characters or fewer.'];
+      errors.content = ["Content must be 100,000 characters or fewer."];
     }
     if (input.tags !== undefined) {
       if (input.tags.length > 10) {
-        errors.tags = ['You can add at most 10 tags.'];
+        errors.tags = ["You can add at most 10 tags."];
       } else if (input.tags.some((t) => t.trim().length > 40)) {
-        errors.tags = ['Each tag must be 40 characters or fewer.'];
+        errors.tags = ["Each tag must be 40 characters or fewer."];
       }
     }
     return errors;
   }
 
   return {
-    mode: 'mock',
+    mode: "mock",
 
     auth: {
       async ensureCsrf(): Promise<void> {
@@ -296,30 +304,30 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
       async register(payload: RegisterPayload): Promise<AuthUser> {
         await delay(latencyMs);
         const errors: FieldErrors = {};
-        const username = (payload.username ?? '').trim();
-        const email = (payload.email ?? '').trim().toLowerCase();
-        const displayName = (payload.display_name ?? '').trim() || username;
-        const password = payload.password ?? '';
-        const confirm = payload.password_confirm ?? '';
+        const username = (payload.username ?? "").trim();
+        const email = (payload.email ?? "").trim().toLowerCase();
+        const displayName = (payload.display_name ?? "").trim() || username;
+        const password = payload.password ?? "";
+        const confirm = payload.password_confirm ?? "";
 
         if (username.length < 3 || username.length > 150) {
-          errors.username = ['Username must be between 3 and 150 characters.'];
+          errors.username = ["Username must be between 3 and 150 characters."];
         } else if (!/^[a-zA-Z0-9_.-]+$/.test(username)) {
           errors.username = [
-            'Username may only contain letters, numbers, underscores, dots, and hyphens.',
+            "Username may only contain letters, numbers, underscores, dots, and hyphens.",
           ];
         }
 
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          errors.email = ['Enter a valid email address.'];
+          errors.email = ["Enter a valid email address."];
         }
 
         if (password.length < 8) {
-          errors.password = ['Password must be at least 8 characters.'];
+          errors.password = ["Password must be at least 8 characters."];
         }
 
         if (password !== confirm) {
-          errors.password_confirm = ['Passwords do not match.'];
+          errors.password_confirm = ["Passwords do not match."];
         }
 
         const users = store.getUsers();
@@ -327,13 +335,13 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
           !errors.username &&
           users.some((u) => u.username.toLowerCase() === username.toLowerCase())
         ) {
-          errors.username = ['This username is already taken.'];
+          errors.username = ["This username is already taken."];
         }
         if (
           !errors.email &&
           users.some((u) => u.email.toLowerCase() === email)
         ) {
-          errors.email = ['An account with this email already exists.'];
+          errors.email = ["An account with this email already exists."];
         }
 
         if (Object.keys(errors).length > 0) {
@@ -345,7 +353,7 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
           username,
           email,
           display_name: displayName.slice(0, 120),
-          bio: '',
+          bio: "",
           created_at: new Date().toISOString(),
         };
 
@@ -357,13 +365,13 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
 
       async login(payload: LoginPayload): Promise<AuthUser> {
         await delay(latencyMs);
-        const username = (payload.username ?? '').trim();
-        const password = payload.password ?? '';
+        const username = (payload.username ?? "").trim();
+        const password = payload.password ?? "";
 
         if (!username || !password) {
           throw validationError({
-            ...(username ? {} : { username: ['Username is required.'] }),
-            ...(password ? {} : { password: ['Password is required.'] }),
+            ...(username ? {} : { username: ["Username is required."] }),
+            ...(password ? {} : { password: ["Password is required."] }),
           });
         }
 
@@ -371,13 +379,15 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         const user = users.find(
           (u) => u.username.toLowerCase() === username.toLowerCase(),
         );
-        const expectedPassword = user ? store.getPassword(user.username) : undefined;
+        const expectedPassword = user
+          ? store.getPassword(user.username)
+          : undefined;
 
         if (!user || expectedPassword !== password) {
           throw new ServiceError({
             status: 401,
-            code: 'invalid_credentials',
-            message: 'Invalid username or password.',
+            code: "invalid_credentials",
+            message: "Invalid username or password.",
             requestId: makeRequestId(),
           });
         }
@@ -400,14 +410,15 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
           payload.display_name !== undefined
             ? payload.display_name.trim()
             : active.display_name;
-        const bio =
-          payload.bio !== undefined ? payload.bio.trim() : active.bio;
+        const bio = payload.bio !== undefined ? payload.bio.trim() : active.bio;
 
         if (displayName.length > 120) {
-          errors.display_name = ['Display name must be 120 characters or fewer.'];
+          errors.display_name = [
+            "Display name must be 120 characters or fewer.",
+          ];
         }
         if (bio.length > 500) {
-          errors.bio = ['Bio must be 500 characters or fewer.'];
+          errors.bio = ["Bio must be 500 characters or fewer."];
         }
 
         if (Object.keys(errors).length > 0) {
@@ -432,14 +443,17 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         const errors: FieldErrors = {};
 
         const currentExpected = store.getPassword(active.username);
-        if (!payload.current_password || payload.current_password !== currentExpected) {
-          errors.current_password = ['Current password is incorrect.'];
+        if (
+          !payload.current_password ||
+          payload.current_password !== currentExpected
+        ) {
+          errors.current_password = ["Current password is incorrect."];
         }
         if (!payload.new_password || payload.new_password.length < 8) {
-          errors.new_password = ['New password must be at least 8 characters.'];
+          errors.new_password = ["New password must be at least 8 characters."];
         }
         if (payload.new_password !== payload.new_password_confirm) {
-          errors.new_password_confirm = ['New passwords do not match.'];
+          errors.new_password_confirm = ["New passwords do not match."];
         }
 
         if (Object.keys(errors).length > 0) {
@@ -447,7 +461,7 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         }
 
         store.setPassword(active.username, payload.new_password);
-        return { message: 'Password updated successfully.' };
+        return { message: "Password updated successfully." };
       },
     },
 
@@ -461,8 +475,8 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         if (!user) {
           throw new ServiceError({
             status: 404,
-            code: 'not_found',
-            message: 'Author not found.',
+            code: "not_found",
+            message: "Author not found.",
             requestId: makeRequestId(),
           });
         }
@@ -470,7 +484,7 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
           .getPosts()
           .filter(
             (p) =>
-              p.status === 'published' && p.author_username === user.username,
+              p.status === "published" && p.author_username === user.username,
           ).length;
 
         return {
@@ -484,18 +498,18 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
     },
 
     posts: {
-      async listPublished(query: PostListQuery = {}): Promise<PaginatedPostList> {
+      async listPublished(
+        query: PostListQuery = {},
+      ): Promise<PaginatedPostList> {
         await delay(latencyMs);
         const users = store.getUsers();
         const q = query.q?.trim();
         const tag = query.tag?.trim().toLowerCase();
         const author = query.author?.trim().toLowerCase();
-        const sort: PostSort = query.sort ?? (q ? 'relevance' : 'newest');
+        const sort: PostSort = query.sort ?? (q ? "relevance" : "newest");
         const page = query.page ?? 1;
 
-        let filtered = store
-          .getPosts()
-          .filter((p) => p.status === 'published');
+        let filtered = store.getPosts().filter((p) => p.status === "published");
 
         if (tag) {
           filtered = filtered.filter((p) =>
@@ -514,7 +528,7 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         }
 
         const sorted = sortPosts(filtered, sort, q);
-        return paginatePosts(sorted, users, page, q, '/api/v1/posts/');
+        return paginatePosts(sorted, users, page, q, "/api/v1/posts/");
       },
 
       async listMine(query: MyPostsQuery = {}): Promise<PaginatedPostList> {
@@ -523,7 +537,7 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         const users = store.getUsers();
         const q = query.q?.trim();
         const tag = query.tag?.trim().toLowerCase();
-        const sort: PostSort = query.sort ?? 'newest';
+        const sort: PostSort = query.sort ?? "newest";
         const page = query.page ?? 1;
 
         let filtered = store
@@ -545,7 +559,7 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         }
 
         const sorted = sortPosts(filtered, sort, q);
-        return paginatePosts(sorted, users, page, q, '/api/v1/posts/mine/');
+        return paginatePosts(sorted, users, page, q, "/api/v1/posts/mine/");
       },
 
       async getBySlug(slug: string): Promise<PostDetail> {
@@ -557,19 +571,19 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         if (!post) {
           throw new ServiceError({
             status: 404,
-            code: 'not_found',
-            message: 'Article not found.',
+            code: "not_found",
+            message: "Article not found.",
             requestId: makeRequestId(),
           });
         }
 
-        if (post.status === 'draft') {
+        if (post.status === "draft") {
           const active = getActiveUser();
           if (!active || active.username !== post.author_username) {
             throw new ServiceError({
               status: 403,
-              code: 'forbidden',
-              message: 'You do not have permission to view this draft.',
+              code: "forbidden",
+              message: "You do not have permission to view this draft.",
               requestId: makeRequestId(),
             });
           }
@@ -590,7 +604,7 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         const users = store.getUsers();
         const now = new Date().toISOString();
         const title = payload.title.trim();
-        const content = payload.content ?? '';
+        const content = payload.content ?? "";
         const tags = normalizeTags(payload.tags ?? []);
 
         const newPost: StoredMockPost = {
@@ -599,7 +613,7 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
           title,
           content,
           excerpt: createExcerpt(content),
-          status: 'draft',
+          status: "draft",
           tags,
           author_username: active.username,
           reading_time_minutes: computeReadingTime(content),
@@ -612,7 +626,10 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         return toPostDetail(newPost, users);
       },
 
-      async update(slug: string, payload: UpdatePostPayload): Promise<PostDetail> {
+      async update(
+        slug: string,
+        payload: UpdatePostPayload,
+      ): Promise<PostDetail> {
         await delay(latencyMs);
         const active = requireActiveUser();
         const posts = store.getPosts();
@@ -622,8 +639,8 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         if (!existing) {
           throw new ServiceError({
             status: 404,
-            code: 'not_found',
-            message: 'Article not found.',
+            code: "not_found",
+            message: "Article not found.",
             requestId: makeRequestId(),
           });
         }
@@ -631,8 +648,8 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         if (existing.author_username !== active.username) {
           throw new ServiceError({
             status: 403,
-            code: 'forbidden',
-            message: 'Only the author can edit this article.',
+            code: "forbidden",
+            message: "Only the author can edit this article.",
             requestId: makeRequestId(),
           });
         }
@@ -640,8 +657,8 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         const errors = validatePostFields(payload, false);
         const nextContent =
           payload.content !== undefined ? payload.content : existing.content;
-        if (existing.status === 'published' && !nextContent.trim()) {
-          errors.content = ['Published articles cannot have blank content.'];
+        if (existing.status === "published" && !nextContent.trim()) {
+          errors.content = ["Published articles cannot have blank content."];
         }
         if (Object.keys(errors).length > 0) {
           throw validationError(errors);
@@ -675,8 +692,8 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         if (!existing) {
           throw new ServiceError({
             status: 404,
-            code: 'not_found',
-            message: 'Article not found.',
+            code: "not_found",
+            message: "Article not found.",
             requestId: makeRequestId(),
           });
         }
@@ -684,8 +701,8 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         if (existing.author_username !== active.username) {
           throw new ServiceError({
             status: 403,
-            code: 'forbidden',
-            message: 'Only the author can delete this article.',
+            code: "forbidden",
+            message: "Only the author can delete this article.",
             requestId: makeRequestId(),
           });
         }
@@ -703,8 +720,8 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         if (!existing) {
           throw new ServiceError({
             status: 404,
-            code: 'not_found',
-            message: 'Article not found.',
+            code: "not_found",
+            message: "Article not found.",
             requestId: makeRequestId(),
           });
         }
@@ -712,23 +729,23 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         if (existing.author_username !== active.username) {
           throw new ServiceError({
             status: 403,
-            code: 'forbidden',
-            message: 'Only the author can publish this article.',
+            code: "forbidden",
+            message: "Only the author can publish this article.",
             requestId: makeRequestId(),
           });
         }
 
         if (!existing.content.trim()) {
           throw validationError(
-            { content: ['Article content cannot be empty when publishing.'] },
-            'Add article content before publishing.',
+            { content: ["Article content cannot be empty when publishing."] },
+            "Add article content before publishing.",
           );
         }
 
         const now = new Date().toISOString();
         const updated: StoredMockPost = {
           ...existing,
-          status: 'published',
+          status: "published",
           published_at: existing.published_at ?? now,
           updated_at: now,
         };
@@ -747,8 +764,8 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         if (!existing) {
           throw new ServiceError({
             status: 404,
-            code: 'not_found',
-            message: 'Article not found.',
+            code: "not_found",
+            message: "Article not found.",
             requestId: makeRequestId(),
           });
         }
@@ -756,15 +773,15 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         if (existing.author_username !== active.username) {
           throw new ServiceError({
             status: 403,
-            code: 'forbidden',
-            message: 'Only the author can unpublish this article.',
+            code: "forbidden",
+            message: "Only the author can unpublish this article.",
             requestId: makeRequestId(),
           });
         }
 
         const updated: StoredMockPost = {
           ...existing,
-          status: 'draft',
+          status: "draft",
           updated_at: new Date().toISOString(),
         };
 
@@ -778,7 +795,7 @@ export function createMockServices(options: MockServiceOptions = {}): BlogServic
         await delay(Math.min(latencyMs, 80));
         const counts = new Map<string, number>();
         for (const post of store.getPosts()) {
-          if (post.status !== 'published') continue;
+          if (post.status !== "published") continue;
           for (const tag of post.tags) {
             counts.set(tag, (counts.get(tag) ?? 0) + 1);
           }

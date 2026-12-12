@@ -1,0 +1,83 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fintell}
+      POSTGRES_USER: ${POSTGRES_USER:-fintell}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fintell-dev-only}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fintell} -d ${POSTGRES_DB:-fintell}"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    command: ["./start-local.sh"]
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-development-secret-change-before-hosting}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-true}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
+      DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:8080}
+      POSTGRES_DB: ${POSTGRES_DB:-fintell}
+      POSTGRES_USER: ${POSTGRES_USER:-fintell}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fintell-dev-only}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_SSLMODE: ${POSTGRES_SSLMODE:-}
+      OPENAPI_CONTRACT_PATH: /workspace/openapi.yaml
+    volumes:
+      - ./:/workspace:ro
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 35s
+    restart: unless-stopped
+
+  production-web:
+    profiles: [production]
+    build:
+      context: .
+      dockerfile: Dockerfile.production
+      args:
+        VITE_API_MODE: http
+        VITE_SHOW_DEMO_ACCOUNTS: "true"
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-production-image-test-secret-change-me}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:8081
+      DJANGO_SECURE_SSL_REDIRECT: "false"
+      DJANGO_SECURE_COOKIES: "false"
+      POSTGRES_DB: ${POSTGRES_DB:-fintell}
+      POSTGRES_USER: ${POSTGRES_USER:-fintell}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fintell-dev-only}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_SSLMODE: ${POSTGRES_SSLMODE:-}
+      PORT: 8081
+    depends_on:
+      db: { condition: service_healthy }
+    ports:
+      - "8081:8081"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_MODE: http
+        VITE_SHOW_DEMO_ACCOUNTS: "true"
+    depends_on:
+      backend: { condition: service_healthy }
+    ports:
+      - "${PORT:-8080}:8080"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
