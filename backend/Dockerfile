@@ -14,12 +14,10 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends libpq5 \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=dependencies /usr/local/lib/python3.12/site-packages/ /usr/local/lib/python3.12/site-packages/
-COPY --from=dependencies /usr/local/bin/gunicorn /usr/local/bin/gunicorn
-COPY --from=dependencies /usr/local/bin/pip /usr/local/bin/pip
-COPY --from=dependencies /usr/local/bin/pip3 /usr/local/bin/pip3
-COPY --from=dependencies /usr/local/bin/pip3.12 /usr/local/bin/pip3.12
+COPY --from=dependencies /usr/local/bin/ /usr/local/bin/
 COPY . .
 RUN useradd --create-home --uid 10001 app && chown -R app:app /app
 USER app
 EXPOSE 8000
 CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-", "--error-logfile", "-"]
+
