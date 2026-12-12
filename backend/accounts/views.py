@@ -178,6 +178,7 @@ class MeView(APIView):
 
 class PasswordView(APIView):
     serializer_class = PasswordSerializer
+    permission_classes = [permissions.IsAuthenticated]
 
     @extend_schema(
         operation_id="changePassword",

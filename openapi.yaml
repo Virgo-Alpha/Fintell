@@ -870,6 +870,7 @@ components:
         username:
           type: string
           minLength: 1
+          maxLength: 150
         password:
           type: string
           minLength: 1

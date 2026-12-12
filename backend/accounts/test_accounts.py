@@ -134,6 +134,21 @@ def test_auth_error_envelope_and_protected_mine_route():
 
 
 @pytest.mark.django_db
+def test_password_change_rejects_anonymous_users():
+    response = APIClient().post(
+        "/api/v1/auth/password/change/",
+        {
+            "current_password": "irrelevant",
+            "new_password": "StrongPassword456!",
+            "new_password_confirm": "StrongPassword456!",
+        },
+        format="json",
+    )
+    assert response.status_code in (401, 403)
+    assert response.data["code"] in ("not_authenticated", "forbidden")
+
+
+@pytest.mark.django_db
 def test_health_requires_live_database():
     response = Client().get("/health/")
     assert response.status_code == 200

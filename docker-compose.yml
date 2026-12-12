@@ -61,6 +61,8 @@ services:
       POSTGRES_HOST: db
       POSTGRES_PORT: 5432
       POSTGRES_SSLMODE: ${POSTGRES_SSLMODE:-}
+      LOGIN_THROTTLE_RATE: ${LOGIN_THROTTLE_RATE:-10/hour}
+      REGISTER_THROTTLE_RATE: ${REGISTER_THROTTLE_RATE:-5/hour}
       PORT: 8081
     depends_on:
       db: { condition: service_healthy }

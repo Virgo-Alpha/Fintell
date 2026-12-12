@@ -24,7 +24,7 @@ Prerequisites: Docker Compose, Node.js/npm and Playwright Chromium. From the rep
 ./runtests
 ```
 
-The runner executes frontend unit tests with coverage, frontend browser workflows, Django tests against PostgreSQL, and desktop and mobile browser workflows against the real API. It creates a separately named Compose project and removes its containers and database volume when finished. It installs frontend dependencies if needed and installs Chromium into a temporary directory if no browser is already available. The configured frontend and backend coverage gates are both 80%; the command exits unsuccessfully if any suite or gate fails. The latest measured frontend branch coverage was 79.8%, below the 80% gate, so that gate currently fails and needs additional coverage.
+The runner executes frontend unit tests with coverage, frontend browser workflows, Django tests against PostgreSQL, and desktop and mobile browser workflows against the real API. It creates a separately named Compose project and removes its containers and database volume when finished. It installs frontend dependencies if needed and installs Chromium into a temporary directory if no browser is already available. The configured frontend and backend coverage gates are both 80%; the command exits unsuccessfully if any suite or gate fails.
 
 ### Production image
 
@@ -38,55 +38,13 @@ Open <http://localhost:8081>. This profile uses the Compose PostgreSQL service, 
 
 ## Design Choices
 
-### Frontend
-
-The frontend uses React, TypeScript and Vite. React components and hooks use the shared services layer for application operations, keeping UI rendering and form state separate from HTTP details. React Router provides page navigation, and TanStack Query coordinates server state and refreshes after changes. Zod schemas validate form data at the UI boundary.
-
-### Backend
-
-The API uses Django REST Framework with explicit serializers, URL routes, permission checks and an OpenAPI contract at the repository root. Account, post and core concerns are kept in separate Django apps. Migrations describe schema changes, and a management command handles repeatable demo-data seeding.
-
-#### Why Django
-
-Django provides a mature relational ORM, migrations, session authentication, CSRF support, password hashing, permissions and an admin interface. DRF adds serializers and API views for the REST contract. These built-in components fit the assignment's CRUD and authentication needs while reducing custom security-sensitive infrastructure.
-
-#### How the design applies SOLID
-
-The frontend services interface separates the screens from their data operations, and the backend splits account, post and shared API concerns into focused modules. Serializers handle input and output validation, views coordinate requests and permissions, and models own persistent data constraints. These boundaries support single-purpose modules and make API behavior replaceable and testable without coupling components directly to storage.
-
-### Database
-
-#### Why PostgreSQL
-
-PostgreSQL is the persistent database for local Compose, backend tests and production-image operation. It supports relational constraints and transactions for account and post ownership, and provides full-text search used by article discovery. Backend tests use PostgreSQL rather than SQLite so database-dependent behavior is exercised in the intended environment.
-
-### Code structure and best practices
-
-`frontend/src/` separates pages, reusable components, features, hooks, services, types and utilities. `backend/accounts/`, `backend/posts/` and `backend/core/` separate application domains and shared API behavior. `openapi.yaml` is the API agreement. The code uses typed frontend contracts, backend serializers, migrations, automated formatting and lint checks, and avoids direct network calls from UI components.
-
-### CRUD functionality
-
-Users can register and sign in, browse paginated published articles, search and filter them, view article details, and manage their own drafts and published posts. Post writes support create, update, publish/unpublish and delete operations. Backend permissions enforce ownership, while PostgreSQL stores users, posts and tags.
-
-### User experience
-
-The interface adapts to desktop and mobile layouts, provides navigation for discovery and post management, and includes forms for account and post operations. Search, sorting, pagination, Markdown preview and inline validation support the main reading and authoring flows. Synthetic demo accounts and articles provide preloaded data for local testing.
-
-### Security
-
-The API uses Django password hashing and session cookies. Unsafe session-authenticated requests require CSRF protection; production settings enable secure cookies and HTTPS protections. API permissions protect author operations and post ownership. Demo credentials are synthetic and must not be reused for real accounts. Secrets are supplied through environment settings and must not be committed.
-
-### Error handling and logging
-
-The API returns a consistent error envelope with an error code, readable message, optional field errors and a request ID. Validation errors are reported at the API and form boundaries, and authentication/authorization responses are handled explicitly. Structured backend logging includes request IDs to help correlate a request with its server-side logs.
-
-### Evaluation criteria
-
-- **Code structure and best practices:** the frontend services boundary, typed contracts and Django app separation keep responsibilities organized.
-- **Functionality:** account flows, article discovery and post CRUD are implemented against the API and PostgreSQL.
-- **User experience and security:** responsive layouts, validation, session authentication, CSRF protection and ownership permissions address the user-facing and security requirements.
-- **Error handling and security:** API errors use a consistent response shape; backend validation, authentication controls and request-correlated logs support diagnosis and safe operation.
-- **Bonus points:** containerized local and combined production-image workflows, authentication, PostgreSQL search and automated browser tests extend the assignment baseline.
+| Evaluation criteria | Design choice |
+|---|---|
+| Code structure & best practices | The frontend uses React, TypeScript and Vite, with pages, components, features, hooks and utilities organized under `frontend/src/`. UI code calls the shared services layer instead of making network requests directly. The Django backend separates `accounts`, `posts` and `core`, while `openapi.yaml` is the API agreement. <details><summary>How SOLID is applied</summary><p>The services interface separates UI concerns from data operations. Focused Django apps and modules keep account, post and shared API responsibilities distinct; serializers validate input and output, views coordinate requests and permissions, and models define persistent data constraints.</p></details> |
+| Functionality | Users can register and sign in, browse paginated published articles, search and filter, view details, and manage their own drafts and published posts. Post operations cover create, read, update, publish/unpublish and delete; backend permissions enforce ownership. PostgreSQL stores accounts, posts and tags. <details><summary>Why PostgreSQL</summary><p>PostgreSQL provides relational constraints and transactions for account and post ownership, plus the full-text search used for article discovery. It is used in local Compose, backend tests and the production image so database-dependent behavior is tested against the intended database.</p></details> |
+| User Experience & Security | The interface adapts to desktop and mobile layouts and provides discovery, authoring and account flows. Search, sorting, pagination, Markdown preview and inline validation support reading and editing. The API uses password hashing, session cookies, CSRF protection for unsafe requests, and ownership permissions; production settings enable secure cookies and HTTPS protections. Demo credentials are synthetic, and secrets are supplied through environment settings. |
+| Error Handling & Security | Frontend forms and backend serializers validate input. API errors use a consistent code, message, optional field errors and request ID; authentication and authorization responses are handled explicitly. Structured backend logs include request IDs to help correlate requests with server-side failures. |
+| Bonus Points | The project includes Docker Compose and a combined production image, session authentication, PostgreSQL full-text search, OpenAPI documentation, Django admin and automated browser tests. <details><summary>Why Django</summary><p>Django provides a mature ORM, migrations, session authentication, CSRF support, password hashing, permissions and an admin interface. Django REST Framework adds serializers and API views, covering the CRUD and authentication needs with established security-sensitive components.</p></details> |
 
 ## Additional features
 
@@ -94,10 +52,15 @@ The API returns a consistent error envelope with an error code, readable message
 - Synthetic demo accounts and articles seeded into PostgreSQL on container startup.
 - PostgreSQL full-text search, filtering, sorting and pagination.
 - Frontend unit/component tests and Playwright browser tests; backend Django API tests against PostgreSQL.
-- Frontend and backend coverage reports with configured 80% minimum thresholds. The current frontend branch coverage is below its threshold, as noted under test execution above.
+- Frontend and backend coverage reports with configured 80% minimum thresholds.
 - ESLint and Prettier for frontend code, plus Ruff and mypy for backend checks. TypeScript type checking and production frontend builds are available through the frontend package scripts.
 - OpenAPI API documentation, Django admin, and a database-backed health endpoint.
+- GitHub Actions checks on pull requests and main builds, including dependency audits, container vulnerability scans and traceable GHCR image publishing from successful main builds.
 
 ## Further work
 
-CI workflows, image publishing and deployment are not yet implemented. Planned work includes automated pull-request checks, publishing and scanning container images, deploying the combined web image with a managed PostgreSQL database, and verifying migrations, seeded demo content and browser flows in the hosted environment. Monitoring, alerting, centralized log retention and operational dashboards should be added with deployment so service health, database connectivity, errors and performance can be observed.
+Given more time, I would add the following:
+
+- **Hosted deployment:** deploy the combined web image with managed PostgreSQL on Render and Neon so the application can be tested in a persistent public environment.
+- **Monitoring and alerting:** add service and database health dashboards and alerts so outages, elevated errors and slow requests can be detected and investigated promptly.
+- **Centralized logs and tracing:** retain structured logs and correlate requests across services so production failures can be diagnosed efficiently.
