@@ -9,6 +9,7 @@ backend/.mypy_cache
 backend/.ruff_cache
 backend/.coverage
 backend/staticfiles
+backend/scripts/schemathesis*
 frontend/node_modules
 frontend/dist
 frontend/coverage
