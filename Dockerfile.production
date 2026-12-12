@@ -15,6 +15,7 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get inst
 WORKDIR /app
 COPY backend/requirements.lock .
 RUN pip install --require-hashes --no-cache-dir -r requirements.lock
+RUN pip install --no-cache-dir --upgrade "pip==26.3.1" && pip uninstall -y setuptools
 COPY backend/ /app/
 COPY --from=frontend-build /frontend/dist/ /var/www/fintell/
 COPY deploy/nginx-production.conf.template /app/nginx-production.conf.template
