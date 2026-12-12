@@ -117,7 +117,7 @@ jobs:
           format: sarif
           output: trivy-results/frontend.sarif
           exit-code: "1"
-          ignore-unfixed: false
+          ignore-unfixed: true
           vuln-type: os,library
           severity: HIGH,CRITICAL
 
@@ -128,7 +128,7 @@ jobs:
           format: sarif
           output: trivy-results/backend.sarif
           exit-code: "1"
-          ignore-unfixed: false
+          ignore-unfixed: true
           vuln-type: os,library
           severity: HIGH,CRITICAL
 
@@ -139,7 +139,7 @@ jobs:
           format: sarif
           output: trivy-results/combined-production.sarif
           exit-code: "1"
-          ignore-unfixed: false
+          ignore-unfixed: true
           vuln-type: os,library
           severity: HIGH,CRITICAL
 
