@@ -1,6 +1,6 @@
 # Deploy Fintell to Render and Neon
 
-This guide deploys the combined production image from this repository. Render builds `Dockerfile.production`; the image serves the React SPA and proxies API/admin requests to Django. PostgreSQL runs on Neon. No Docker Compose service is deployed.
+This guide records the deployed service and provides its setup reference. Render builds `Dockerfile.production`; the image serves the React SPA and proxies API/admin requests to Django. PostgreSQL runs on Neon. No Docker Compose service is deployed. The live URL is <https://fintell-1zd3.onrender.com/>.
 
 ## Before you start
 
@@ -59,6 +59,29 @@ Leave `DJANGO_DEBUG` unset or set it to `false`. `PORT` is supplied by Render. T
 5. Restart/redeploy the service, then check that edited database content remains. The database is external to the ephemeral Render filesystem.
 6. Review Render and Neon usage dashboards. Expect the first request after Render idles to take about a minute. Neon may also need to wake after five minutes idle. Monitor Neon CU-hours/storage and Render's monthly service hours, build minutes and bandwidth.
 
-## Current completion status
+## Verified deployment status (13 December 2026)
 
-The repository is configured and documented for this deployment, but no Render service or Neon project has been created from this workspace. No public demo URL or live database workflow has been verified yet. Complete the dashboard steps above, then record the live URL and test results here and in the root README. If an account does not allow the free service or Neon connection, use the local Docker Compose setup documented in the README as the fallback.
+- Public URL: <https://fintell-1zd3.onrender.com/>. Render builds the repository's `Dockerfile.production` from `main`; Neon is the PostgreSQL provider. The environment variable values and database credentials are intentionally not recorded here.
+- `GET /` returned HTTP 200 and served the SPA. `GET /health/` returned HTTP 200 with `{"status":"ok","database":"ok"}`. The health route checks PostgreSQL connectivity.
+- Public API pagination, full-text search and tag filtering returned database-backed results. Playwright against the live URL passed the demo-account shortcut and seeded demo sign-in/logout workflows. A live authenticated CRUD smoke test was also run during deployment QA; its temporary test content was deleted afterward.
+- Render logs show migrations and static collection completed, then the synthetic demo seed ran. On the later deployment it reported three accounts and zero newly inserted posts, consistent with idempotent seeding against the existing database. This is log evidence rather than a direct database-console inspection.
+- An earlier startup failed because the pooled hostname was configured without its full Neon domain. After correcting it, the app started. A separate Nginx temp-directory startup issue and Render health-probe Host handling issue were fixed in the production image/configuration. Current health checks succeed.
+- Review of the supplied deployment logs confirms the account and article seed ran before application processes started. A deliberate manual service restart/redeploy persistence comparison was not performed as a separate QA step; the deployment uses Neon, so application records are stored outside Render's ephemeral filesystem.
+- Free-tier cold-start duration was not independently timed. Render's current documentation says Free web services spin down after 15 minutes idle and may take about a minute to wake. Neon Free compute scales to zero after five minutes inactive. These limits can change; confirm the live provider dashboards before relying on the demo.
+
+## Reproduce the deployment
+
+Follow steps 1–3 above to configure Neon and a Render Docker service. For the active service, `DJANGO_ALLOWED_HOSTS` is `fintell-1zd3.onrender.com`; `DJANGO_CSRF_TRUSTED_ORIGINS` must include `https://fintell-1zd3.onrender.com`. Render's health check is `/health/`. Keep secret values in the provider's environment settings, not in this repository. The exact Neon project identifier is omitted from public docs.
+
+## Smoke checks
+
+```sh
+curl -i https://fintell-1zd3.onrender.com/health/
+curl -sS 'https://fintell-1zd3.onrender.com/api/v1/posts/?page=2'
+curl -sS 'https://fintell-1zd3.onrender.com/api/v1/posts/?q=backend'
+curl -sS 'https://fintell-1zd3.onrender.com/api/v1/posts/?tag=design'
+```
+
+The first response should be 200 and report both app and database status as `ok`. The remaining requests should return paginated post JSON. For interactive checks, use the synthetic demo account shortcut on the sign-in page. Do not put demo credentials in deployment settings or public documentation.
+
+Use `docker compose up --build` as the local fallback. It runs the same Django/PostgreSQL application against local Compose PostgreSQL and loads synthetic demo data.

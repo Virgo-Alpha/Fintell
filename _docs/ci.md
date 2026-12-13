@@ -6,7 +6,7 @@ The read-only `checks` job installs Node and Python dependencies from `frontend/
 
 The `build-and-scan` job builds the standalone frontend, backend, and combined production images. Trivy scans operating-system and library vulnerabilities at High and Critical severity. Its SARIF report is limited to those severities so lower-level findings cannot fail the gate. Findings with an available fix block the workflow; unfixed findings are reported but do not block it. On success, it uploads the exact image archive that was scanned. Test logs, coverage output and Schemathesis results are retained for 14 days when checks fail.
 
-Only a successful push to `main` can start the `publish` job. That job has the sole `packages: write` permission, downloads the scanned image archive, and publishes `ghcr.io/<owner>/fintell-frontend`, `ghcr.io/<owner>/fintell-backend`, and `ghcr.io/<owner>/fintell`. Each gets a `sha-<full-commit>` tag and a moving `latest` tag; an existing commit tag is never overwritten. The combined `fintell` image is the one intended for the planned Render deployment. Deployment remains manual and is not performed by this workflow.
+Only a successful push to `main` can start the `publish` job. That job has the sole `packages: write` permission, downloads the scanned image archive, and publishes `ghcr.io/<owner>/fintell-frontend`, `ghcr.io/<owner>/fintell-backend`, and `ghcr.io/<owner>/fintell`. Each gets a `sha-<full-commit>` tag and a moving `latest` tag; an existing commit tag is never overwritten. The Render service currently builds `Dockerfile.production` from the GitHub repository. CI image publishing is separate from Render deployment; the workflow does not deploy or configure Render.
 
 ## Vulnerability failure policy
 
