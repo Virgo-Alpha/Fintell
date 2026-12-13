@@ -116,6 +116,9 @@ From the repository root, with Docker Compose, Node.js/npm and Playwright Chromi
 
 The runner checks frontend unit and browser flows, backend tests against PostgreSQL, and desktop/mobile browser workflows against the real API. It enforces the configured 80% coverage minimums and cleans up its isolated Compose project afterward.
 
+<img width="1178" height="727" alt="image" src="https://github.com/user-attachments/assets/c07423cb-0ba3-4dff-90ed-8b91420d5598" />
+
+
 ### 6.4 Production Deployment
 
 The live service is <https://fintell-1zd3.onrender.com/>. Render builds [`Dockerfile.production`](Dockerfile.production) from this repository; Neon provides PostgreSQL. The container reads Render's `PORT`, serves the frontend and API on one origin, runs migrations and idempotent demo seeding at startup, and exposes `/health/`. Follow the [Render and Neon deployment guide](_docs/render-deployment.md) for service configuration, required environment variables and verification.
