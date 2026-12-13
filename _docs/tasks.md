@@ -43,8 +43,8 @@
 
 # Documentation
 
-- [ ] [#23 Finish documentation and evaluation](https://github.com/Virgo-Alpha/Fintell/issues/23)
+- [x] [#23 Finish documentation and evaluation](https://github.com/Virgo-Alpha/Fintell/issues/23)
 
 # Final acceptance
 
-- [ ] [#24 Complete final acceptance and submission](https://github.com/Virgo-Alpha/Fintell/issues/24)
+- [x] [#24 Complete final acceptance and submission](https://github.com/Virgo-Alpha/Fintell/issues/24)
