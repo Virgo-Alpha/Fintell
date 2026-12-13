@@ -39,7 +39,7 @@
 
 # Deployment
 
-- [ ] [#22 Deploy to Render and Neon](https://github.com/Virgo-Alpha/Fintell/issues/22)
+- [x] [#22 Deploy to Render and Neon](https://github.com/Virgo-Alpha/Fintell/issues/22)
 
 # Documentation
 

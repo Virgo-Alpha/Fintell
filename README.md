@@ -4,6 +4,8 @@
 
 Fintell is a full-stack blog post manager. Readers can browse and search published articles, while registered users can create, edit, publish, unpublish and delete their own posts. The React and TypeScript frontend communicates with a Django REST Framework API backed by PostgreSQL. The project follows the supplied Fintrellis technical assignment and its requirements for CRUD, validation, a responsive interface, automated tests and containerization.
 
+The live application is available at <https://fintell-1zd3.onrender.com/>. It runs as a Render Docker web service with Neon PostgreSQL.
+
 ## How to run the project
 
 ### Docker Compose
