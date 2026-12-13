@@ -36,9 +36,21 @@ docker compose --profile production up --build production-web
 
 Open <http://localhost:8081>. This profile uses the Compose PostgreSQL service, applies migrations, and seeds missing demo accounts and articles on startup. The local profile uses HTTP and disables secure cookies for local testing; it is not a production hosting configuration.
 
+### Standalone frontend and adapter modes
+
+Prerequisites: Node.js and npm. From a clean checkout, start the default mock frontend with:
+
+```sh
+cd frontend
+npm i
+npm run dev
+```
+
+Mock mode is the standalone frontend default and uses synthetic fixtures. To connect the standalone Vite server to Django, set `VITE_API_MODE=http` and, when Django is not at `http://localhost:8000`, set `DJANGO_URL` as documented by the Vite configuration. Docker Compose is the recommended real-PostgreSQL local workflow. Frontend commands for `build`, `typecheck`, `lint`, `test`, `test:coverage`, `test:e2e` and `api:types` are listed in [frontend/package.json](frontend/package.json). The authoritative API contract is [openapi.yaml](openapi.yaml).
+
 ### Render and Neon deployment
 
-The repository is prepared to deploy `Dockerfile.production` as one Render Docker web service, using Neon PostgreSQL. The image listens on Render's injected `PORT`, provides `/health/`, migrates over Neon's direct endpoint, and uses Neon's pooled endpoint for application traffic. Follow the [step-by-step Render and Neon guide](_docs/render-deployment.md) to create the external services and configure secrets. No public deployment URL has been verified yet.
+The live application is available at <https://fintell-1zd3.onrender.com/>. It runs as a Render Docker web service with Neon PostgreSQL. The image listens on Render's injected `PORT`, provides `/health/`, migrates over Neon's direct endpoint, and uses Neon's pooled endpoint for application traffic. Its database-backed health check and public article APIs have been verified. See the [deployment guide](_docs/render-deployment.md) for deployment configuration and verification details.
 
 Render Free web services sleep after 15 minutes idle, may take about a minute to wake, have 512 MB RAM and ephemeral filesystems; Free Render Postgres expires after 30 days. Neon Free currently includes 100 CU-hours and 1 GB storage per project. Check the providers' current limits before deploying because these may change. A free-tier deployment is for a demo, not dependable production hosting.
 
@@ -63,10 +75,22 @@ Render Free web services sleep after 15 minutes idle, may take about a minute to
 - OpenAPI API documentation, Django admin, and a database-backed health endpoint.
 - GitHub Actions checks on pull requests and main builds, including dependency audits, container vulnerability scans and traceable GHCR image publishing from successful main builds.
 
+Evaluation evidence is distributed across the [frontend implementation](frontend/src), [Django apps and tests](backend), [automated test runner](runtests), [API contract](openapi.yaml), and the [architecture](_docs/architecture.md), [design system](_docs/design-system.md) and [security](_docs/SECURITY.md) notes.
+
 ## Further work
 
 Given more time, I would add the following:
 
-- **Deployment verification:** finish the account-specific Render and Neon setup, then record the public URL and live browser/database checks in the deployment guide.
+- **Reliable hosting and backups:** move beyond free-tier hosting and establish database backups and a tested restore process before relying on user content.
 - **Monitoring and alerting:** add service and database health dashboards and alerts so outages, elevated errors and slow requests can be detected and investigated promptly.
 - **Centralized logs and tracing:** retain structured logs and correlate requests across services so production failures can be diagnosed efficiently.
+
+## Project documentation
+
+- [Architecture and data flow](_docs/architecture.md)
+- [Design system](_docs/design-system.md)
+- [Security model](_docs/SECURITY.md)
+- [Render and Neon deployment, live checks and free-tier limitations](_docs/render-deployment.md)
+- [CI and image publishing](_docs/ci.md)
+- [Implementation plan and task checklist](_docs/02-sequential-implementation-tasks.md) and [_docs/tasks.md](_docs/tasks.md)
+- [OpenAPI contract](openapi.yaml)
