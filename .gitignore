@@ -65,3 +65,5 @@ backend/staticfiles/
 .generated-schema.yaml
 frontend/playwright-report/
 frontend/test-results/
+.neon
+.env.local

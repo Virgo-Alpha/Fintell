@@ -35,7 +35,7 @@
 
 # CI
 
-- [ ] [#21 Configure CI and image publishing](https://github.com/Virgo-Alpha/Fintell/issues/21)
+- [x] [#21 Configure CI and image publishing](https://github.com/Virgo-Alpha/Fintell/issues/21)
 
 # Deployment
 

@@ -34,7 +34,13 @@ To smoke-test the combined production image locally:
 docker compose --profile production up --build production-web
 ```
 
-Open <http://localhost:8081>. This profile uses the Compose PostgreSQL service, applies migrations, and seeds missing demo accounts and articles on startup. The local profile uses HTTP and disables secure cookies for local testing; it is not a production hosting configuration. A hosted deployment must provide PostgreSQL connection settings, a strong `DJANGO_SECRET_KEY`, allowed hosts, HTTPS CSRF origins, HTTPS and secure cookie settings, and any provider-required TLS settings. The intended Render and Neon deployment remains future work.
+Open <http://localhost:8081>. This profile uses the Compose PostgreSQL service, applies migrations, and seeds missing demo accounts and articles on startup. The local profile uses HTTP and disables secure cookies for local testing; it is not a production hosting configuration.
+
+### Render and Neon deployment
+
+The repository is prepared to deploy `Dockerfile.production` as one Render Docker web service, using Neon PostgreSQL. The image listens on Render's injected `PORT`, provides `/health/`, migrates over Neon's direct endpoint, and uses Neon's pooled endpoint for application traffic. Follow the [step-by-step Render and Neon guide](_docs/render-deployment.md) to create the external services and configure secrets. No public deployment URL has been verified yet.
+
+Render Free web services sleep after 15 minutes idle, may take about a minute to wake, have 512 MB RAM and ephemeral filesystems; Free Render Postgres expires after 30 days. Neon Free currently includes 100 CU-hours and 1 GB storage per project. Check the providers' current limits before deploying because these may change. A free-tier deployment is for a demo, not dependable production hosting.
 
 ## Design Choices
 
@@ -61,6 +67,6 @@ Open <http://localhost:8081>. This profile uses the Compose PostgreSQL service, 
 
 Given more time, I would add the following:
 
-- **Hosted deployment:** deploy the combined web image with managed PostgreSQL on Render and Neon so the application can be tested in a persistent public environment.
+- **Deployment verification:** finish the account-specific Render and Neon setup, then record the public URL and live browser/database checks in the deployment guide.
 - **Monitoring and alerting:** add service and database health dashboards and alerts so outages, elevated errors and slow requests can be detected and investigated promptly.
 - **Centralized logs and tracing:** retain structured logs and correlate requests across services so production failures can be diagnosed efficiently.
