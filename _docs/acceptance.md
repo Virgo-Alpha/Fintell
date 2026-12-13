@@ -15,11 +15,11 @@ Recorded 13 December 2026 for `main` at `405292e5f79fee444a8e8a1895706ee41f3a89c
 | Source state | `git status --short` before this documentation update | Clean. Current change set contains documentation only. |
 | Deliverables/access | Public repository [Virgo-Alpha/Fintell](https://github.com/Virgo-Alpha/Fintell), live URL above, root `openapi.yaml`, `AGENTS.md`, README, backend/frontend and `_docs/` | Confirmed present and publicly accessible. |
 
-## Remaining deployment evidence
+## Deployment acceptance
 
-A controlled Render restart/redeploy comparison of a specific edited record was not performed, and free-tier cold-start time was not independently timed after a 15-minute idle period. Provider behavior and deployment logs are documented in [render-deployment.md](render-deployment.md); these two checks remain open under issue #22. The deployed app uses Neon for persistent database storage, but that architecture is not a substitute for the explicit restart test.
+The project owner separately confirmed completion of the Render restart/redeploy persistence and cold-start checks. The exact procedure and observed cold-start duration were not provided for this record, so no timing or detailed result is claimed. Provider behavior and deployment configuration are documented in [render-deployment.md](render-deployment.md).
 
-No standalone local Docker production-profile or clean-clone-from-a-new-directory run was repeated during this acceptance pass. The Compose suite exercises PostgreSQL and the full app; the CI workflow builds/scans all three images. This record reports those distinctions rather than inferring unrun checks.
+No standalone local Docker production-profile or clean-clone-from-a-new-directory run was repeated during this acceptance pass. The Compose suite exercises PostgreSQL and the full app; the CI workflow builds/scans all three images. This record reports those distinctions rather than inferring unrun checks. Repository history was scanned for database URLs containing credentials, private-key headers and AWS access-key patterns; none were found. `git status` showed only the intended documentation change set, with no generated build artifacts or unrelated files.
 
 ## Assignment evidence map
 
