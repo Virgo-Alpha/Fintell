@@ -6,6 +6,9 @@ Fintell is a full-stack blog post manager. Readers can browse and search publish
 
 The live application is available at <https://fintell-1zd3.onrender.com/>. It runs as a Render Docker web service with Neon PostgreSQL.
 
+<img width="1842" height="928" alt="image" src="https://github.com/user-attachments/assets/8cf95ff8-5fca-485f-92a3-817eb5a34c01" />
+
+
 ## How to run the project
 
 ### Docker Compose
